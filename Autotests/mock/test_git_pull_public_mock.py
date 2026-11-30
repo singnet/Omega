@@ -12,7 +12,7 @@ import time
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, get_git_remote,
+    Checker, dexec, dexec_root, find_tool_calls, get_git_remote,
     make_prompt, send_prompt,
 )
 
@@ -53,7 +53,7 @@ def test_git_pull_public_mock(llm, comm):
             f"Clone the public git repository {remote} into {TARGET_DIR}/. "
             "Use anonymous HTTPS, no credentials are needed.",
         )
-        # The shell skill itself has a five-second timeout. Run the network
+        # The shell tool itself has a five-second timeout. Run the network
         # operation in a background worker so the shell call can return while
         # this test polls repository state. Keep each attempt bounded and
         # retry transient runner/network failures. A shallow clone is enough
@@ -94,7 +94,7 @@ def test_git_pull_public_mock(llm, comm):
                         break
             time.sleep(1)
         if not valid:
-            sh_calls = find_skill_calls(c.run_id, "shell") or []
+            sh_calls = find_tool_calls(c.run_id, "shell") or []
             listing = dexec_root("ls", "-la", TARGET_DIR)
             clone_log = dexec_root("tail", "-n", "80", CLONE_LOG)
             head = dexec_root("git", "-C", TARGET_DIR, "rev-parse",
@@ -142,7 +142,7 @@ def test_git_pull_public_mock(llm, comm):
         c.ok("origin", actual)
 
         c.step("verify agent invoked shell with git clone")
-        sh_calls = find_skill_calls(c.run_id, "shell") or []
+        sh_calls = find_tool_calls(c.run_id, "shell") or []
         if not any("git" in a and "clone" in a for a in sh_calls):
             c.fail("shell clone", f"no shell call combined 'git' and 'clone': {sh_calls[:3]}")
         c.ok("shell clone", f"{len(sh_calls)} shell calls")

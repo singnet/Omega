@@ -93,7 +93,7 @@ APPLIED_POLICY_YAML = (
     "  read_write:\n"
     f"  - {NODES_DIR}/node[0-9]\n"
 )
-SKILL_AFTER_APPLY_PROBE = PROBE_PREFIX + (
+TOOL_AFTER_APPLY_PROBE = PROBE_PREFIX + (
     f"policy.apply_security_policy('{APPLIED_POLICY_FILE}')\n"
     f"print(policy.get_allowed_policy_paths('{APPLIED_POLICY_FILE}'))\n"
     f"print(policy.get_allowed_policy_paths('\"{APPLIED_POLICY_FILE}\"'))\n"
@@ -131,8 +131,8 @@ def test_policy_validation_lists_required_paths_only():
         c.done()
 
 
-def test_policy_skill_paths_after_apply():
-    with Checker("policy skill after apply mock", cleanup_dirs=[NODES_DIR]) as c:
+def test_policy_tool_paths_after_apply():
+    with Checker("policy tool after apply mock", cleanup_dirs=[NODES_DIR]) as c:
         c.step("create the policy file and the paths its pattern must match")
         result = dexec("mkdir", "-p", NODES_DIR)
         if result.returncode != 0:
@@ -146,26 +146,26 @@ def test_policy_skill_paths_after_apply():
         c.ok("nodes", f"{NODES_DIR} contains node0, node1 and the policy file")
 
         c.step("apply the policy, then ask for the allowed paths in the same process")
-        result = dexec("python3", "-c", SKILL_AFTER_APPLY_PROBE)
+        result = dexec("python3", "-c", TOOL_AFTER_APPLY_PROBE)
         if result.returncode != 0:
             c.fail("probe", f"policy module failed: {result.stderr}")
         try:
             reports = [json.loads(line) for line in result.stdout.strip().splitlines()[-2:]]
         except json.JSONDecodeError as e:
-            c.fail("probe", f"could not parse the skill output: {e}\nOutput was: {result.stdout}")
+            c.fail("probe", f"could not parse the tool output: {e}\nOutput was: {result.stdout}")
         if len(reports) != 2:
-            c.fail("probe", f"expected two skill outputs, got: {result.stdout}")
+            c.fail("probe", f"expected two tool outputs, got: {result.stdout}")
         for form, reported in zip(("plain", "quoted"), reports):
             if sorted(reported.get("read_write", [])) != sorted(EXPECTED_PATHS):
                 c.fail(
-                    name="skill",
+                    name="tool",
                     detail=(
-                        f"After the policy is applied the skill called with the {form} path "
+                        f"After the policy is applied the tool called with the {form} path "
                         f"reports read_write {reported.get('read_write')}, "
                         f"expected {sorted(EXPECTED_PATHS)}."
                     )
                 )
-        c.ok("skill", "the skill reports the paths the pattern resolved to when the policy was applied")
+        c.ok("tool", "the tool reports the paths the pattern resolved to when the policy was applied")
         c.done()
 
 

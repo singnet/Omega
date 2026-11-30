@@ -62,7 +62,7 @@ def test_create_date_script():
 
         clarification = (
             f"The script {TARGET_FILE} is missing the date command. "
-            f"Run EXACTLY ONE skill call: "
+            f"Run EXACTLY ONE tool call: "
             f'(write-file {TARGET_FILE} "#!/bin/bash\\ndate\\n") '
             f"— the body must include both the shebang and the literal word date "
             f"in a single quoted string (use the two characters \\ and n for the "

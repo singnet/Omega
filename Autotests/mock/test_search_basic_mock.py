@@ -1,9 +1,9 @@
 """
 Mock variant of test_search_basic.
 
-Note on scope: the live test exercises both the search skill (network)
+Note on scope: the live test exercises both the search tool (network)
 and the agent's ability to relay project-specific content. Under the
-mock we control only the LLM dispatch — the search skill itself still
+mock we control only the LLM dispatch — the search tool itself still
 hits the network. To keep the mock variant deterministic and free of
 network dependencies, the mocked response skips the search call and
 delivers the answer directly via (send ...). This narrows the test to
@@ -15,7 +15,7 @@ Run:
 """
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, send_prompt,
+    Checker, find_tool_calls, make_prompt, send_prompt,
     wait_for_history_keyword,
 )
 
@@ -51,7 +51,7 @@ def test_search_basic_mock(llm, comm):
             timeout=30,
         )
         if send_matched is None:
-            sends = find_skill_calls(c.run_id, "send") or []
+            sends = find_tool_calls(c.run_id, "send") or []
             last = sends[-1] if sends else "<none>"
             c.fail(
                 "send content",

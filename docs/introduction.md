@@ -117,13 +117,13 @@ run.metta                     entry point: (omega)
 lib_omega.metta               loads all submodules
 ├── src/loop.metta            agentic loop, turn structure
 ├── src/memory.metta          long-term memory + history
-├── src/skills.metta          tool list and built-in tools
+├── src/tools.metta           tool list and built-in tools
 ├── src/channels.metta        receive/send dispatch
 ├── src/utils.metta           utility, string ops, time
 ├── src/config.metta          configure
 ├── src/helper.py             string normalization, time helpers
 ├── src/providers.py          tool schemas, response checks, call conversion
-├── src/skills.pl             Prolog helpers (shell, first_char)
+├── src/tools.pl              Prolog helpers (shell, first_char)
 ├── src/websearch.py          web search
 ├── lib_nal.metta             NAL truth functions
 ├── lib_pln.metta             PLN rules
@@ -144,7 +144,7 @@ Each iteration of `(omega $k)` in `src/loop.metta` performs:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. getContext()     PROMPT + SKILLS rules + extensions +    │
+│ 1. getContext()     PROMPT + TOOLS rules + extensions +     │
 │                     HISTORY + TIME                          │
 │ 2. receive()        pull latest message from channel        │
 │ 3. LLM call         request with tool schemas to the        │
@@ -286,17 +286,13 @@ Full detail in [reference-internals-memory-store.md](./reference-internals-memor
 
 ### Tools
 
-A tool is an action the agent can take during a turn, such as `send`, `shell`, `remember`, `query`, or `metta`. A tool has a name, a one-line description, and a list of arguments, and it runs as a MeTTa function. Built-in tools and tools from plugins are registered the same way, with `add-skill`. Built-in ones are registered in `src/skills.metta`, and `remove-skill` unregisters a tool. Each turn the registered tools go to the LLM in the `tools` field of the request, one schema per tool with a string parameter for every argument. The `SKILLS:` part of the system message holds only extra rules for some tools.
+A tool is an action the agent can take during a turn, such as `send`, `shell`, `remember`, `query`, or `metta`. A tool has a name, a one-line description, and a list of arguments, and it runs as a MeTTa function. Built-in tools and tools from plugins are registered the same way, with `add-tool`. Built-in ones are registered in `src/tools.metta`, and `remove-tool` unregisters a tool. Each turn the registered tools go to the LLM in the `tools` field of the request, one schema per tool with a string parameter for every argument. The `TOOLS:` part of the system message holds only extra rules for some tools.
 
 A tool call is the LLM's request to run a tool. The request requires the model to call at least one tool, and the text the model writes next to its calls is not used. `llmResponseToSExpr` in `src/providers.py` turns each call into a MeTTa expression, so a `send` call with the content `Hello` becomes `(send "Hello")`, and Omega evaluates it. A reply with no tool calls, or a call to a tool that is not registered, is reported as an error. The value a tool returns is its tool result. Omega cuts each result to its last `maxFeedback` characters and sends it back as a message with role `tool` and the id of the call, and the model reads it on the next turn.
 
 ### Skills
 
-A skill is a directory with a `SKILL.md` file in the [Agent Skills](https://agentskills.io/specification) format. The file holds Markdown instructions that tell the agent how to carry out a task step by step, and the directory can also hold a `skill.metta` file with the tools the skill needs. The workflow plugin loads skills and refers to a loaded skill as the active workflow. While a skill is loaded, its instructions are part of the prompt and its tools are added to the request. See [plugins/workflow/README.md](../plugins/workflow/README.md).
-
-The word `skill` means a tool in some identifiers from the code: `add-skill`, `remove-skill`, `dynamic-skill`, `getSkills`, `getSkillRules`, `src/skills.metta`, `src/skills.pl`, `skill.metta` with its `(skill ...)` entries, `&workflow_skills`, the `SKILLS:` label in the prompt, and the log lines `Add skill:`. The documentation quotes these names as they are.
-
-The texts the model reads at run time (`memory/prompt*.txt`, `memory/tg_prompt.txt`, the `SKILLS:` section of the prompt, and the workflow `description.txt` files) sometimes use `skill` for a tool as well. The documentation quotes them unchanged.
+A skill is a directory with a `SKILL.md` file in the [Agent Skills](https://agentskills.io/specification) format. The file holds Markdown instructions that tell the agent how to carry out a task step by step, and the directory can also hold a `tools.metta` file with the tools the skill needs. The workflow plugin loads skills and refers to a loaded skill as the active workflow. While a skill is loaded, its instructions are part of the prompt and its tools are added to the request. See [plugins/workflow/README.md](../plugins/workflow/README.md).
 
 ### Channels
 

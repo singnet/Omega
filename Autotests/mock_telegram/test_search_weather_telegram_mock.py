@@ -2,7 +2,7 @@
 Mock variant of test_search_weather.
 
 Same scoping note as the other search mocks: the LLM dispatch is
-mocked, the search skill is not. To keep the mock variant
+mocked, the search tool is not. To keep the mock variant
 deterministic and offline the test fixes a synthetic reference
 temperature instead of querying open-meteo (the live test still
 exercises the real cross-check).
@@ -13,7 +13,7 @@ Run:
 import re
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, wait_for_tool_match,
 )
 from tg_helpers import tg_send_prompt
 
@@ -44,11 +44,11 @@ def test_search_weather_telegram_mock(llm, tg):
             return any(-20 <= float(n) <= 50
                        for n in re.findall(r"-?\d+(?:\.\d+)?", s))
 
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             c.run_id, "send", has_plausible_temp, timeout=30,
         )
         if send_arg is None:
-            all_sends = find_skill_calls(c.run_id, "send") or []
+            all_sends = find_tool_calls(c.run_id, "send") or []
             last = all_sends[-1] if all_sends else "<none>"
             c.fail("send with temp", f"no send with plausible temp. Last: {last!r}")
         c.ok("send invoked", f"{len(send_arg)} chars")

@@ -13,9 +13,9 @@ import time
 
 
 from helpers import (
-    HISTORY_FILE, Checker, _history_block_for_run_id, find_skill_calls,
+    HISTORY_FILE, Checker, _history_block_for_run_id, find_tool_calls,
     get_mtime, get_size, make_prompt, read_history, send_prompt,
-    wait_for_skill_call,
+    wait_for_tool_call,
 )
 
 
@@ -59,7 +59,7 @@ def test_memory_history_mock(llm, comm):
              f"{len(block)} chars since first REQ-{c.run_id}")
 
         c.step("verify history contains (send ...) for our run_id")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30)
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30)
         if send_arg is None:
             c.fail("agent s-exp",
                    "no (send ...) call recorded in history for our run_id")

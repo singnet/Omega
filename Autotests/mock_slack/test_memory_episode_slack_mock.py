@@ -21,7 +21,7 @@ import time
 
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, wait_for_skill_call, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, wait_for_tool_call, wait_for_tool_match,
 )
 from slack_helpers import sl_send_prompt
 
@@ -57,11 +57,11 @@ def test_memory_episode_slack_mock(llm, sl):
             low = s.lower()
             return "tooth" in low or "barney" in low
 
-        remember_arg = wait_for_skill_match(
+        remember_arg = wait_for_tool_match(
             fact_marker, "remember", is_barney_memory, timeout=120,
         )
         if remember_arg is None:
-            calls = find_skill_calls(fact_marker, "remember") or []
+            calls = find_tool_calls(fact_marker, "remember") or []
             c.fail(
                 "remember invoked",
                 f"no (remember ...) with 'tooth' or 'Barney'. "
@@ -97,8 +97,8 @@ def test_memory_episode_slack_mock(llm, sl):
         c.ok("irc-2", f"run-id={recall_marker}")
 
         c.step("verify agent invoked (query ...) or (episodes ...)")
-        q_arg = wait_for_skill_call(recall_marker, "query", timeout=30)
-        e_arg = wait_for_skill_call(recall_marker, "episodes", timeout=2)
+        q_arg = wait_for_tool_call(recall_marker, "query", timeout=30)
+        e_arg = wait_for_tool_call(recall_marker, "episodes", timeout=2)
         if q_arg is None and e_arg is None:
             c.fail("recall invoked",
                    "neither (query ...) nor (episodes ...) called")
@@ -106,7 +106,7 @@ def test_memory_episode_slack_mock(llm, sl):
         c.ok(f"{which} invoked", f"arg={(q_arg or e_arg)!r}")
 
         c.step("verify (send ...) mentions dog/tooth and the date")
-        send_arg = wait_for_skill_call(recall_marker, "send", timeout=30)
+        send_arg = wait_for_tool_call(recall_marker, "send", timeout=30)
         if send_arg is None:
             c.fail("send invoked", "agent did not send a recall reply")
         topic = [k for k in ("dog", "tooth", "lost") if k in send_arg.lower()]

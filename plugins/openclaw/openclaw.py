@@ -1,11 +1,11 @@
-"""Bridge between an Omega dynamic skill and an external OpenClaw Gateway.
+"""Bridge between an Omega dynamic tool and an external OpenClaw Gateway.
 
 Protocol reference: https://docs.openclaw.ai/gateway/openresponses-http-api
 (Gateway OpenResponses HTTP API).
 
 The endpoint is stateless per request: the Gateway generates a fresh session
 key for every call unless one is supplied, which matches the "new separate
-session per delegation" contract of the skill.
+session per delegation" contract of the tool.
 
 Delegation is asynchronous. A Gateway turn can take minutes and the agent
 loop is single-threaded, so `send` only hands the task to a worker thread and
@@ -53,7 +53,7 @@ class OpenClawError(RuntimeError):
         """Store the human-readable failure description.
 
         Args:
-            msg (str): Message shown to the agent in the skill result.
+            msg (str): Message shown to the agent in the tool result.
         """
         self.msg = msg
         super().__init__(msg)

@@ -4,7 +4,7 @@
 !(import! &self ./src/utils)
 !(import! &self ../src/logger.py)
 !(import! &self ./src/log)
-!(import! &self ./src/skills)
+!(import! &self ./src/tools)
 !(import! &self ./plugins/workflow/workflow)
 
 (= (pluginWorkflowInstructionsDir) (get-state &test-instructions-dir))
@@ -14,8 +14,8 @@
 
 !(change-state! &workflow_active_name "")
 
-(= (count-test-skill)
-   (expression-count-item (getSkills) (test-skill "Test skill to demonstrate workflow by sending message to the user" (message))))
+(= (count-test-tool)
+   (expression-count-item (getRegisteredTools) (test-tool "Test tool to demonstrate workflow by sending message to the user" (message))))
 
 (= (rejected-workflow $name)
    (let $results (collapse (workflow-load-instructions $name))
@@ -36,33 +36,35 @@
 !(test (fixture-link-exists "linked-directory") True)
 !(test (fixture-link-exists "linked-instructions/SKILL.md") True)
 !(test (fixture-link-exists "linked-skills/skill.metta") True)
+!(test (fixture-link-exists "linked-tools/tools.metta") True)
 !(test (fixture-link-exists "linked-description/description.txt") True)
 !(test (workflow-list-available) ())
 !(test (rejected-workflow "linked-directory") True)
 !(test (rejected-workflow "linked-instructions") True)
 !(test (rejected-workflow "linked-skills") True)
+!(test (rejected-workflow "linked-tools") True)
 
-;; No shell or metta skills are registered in this fixture.
+;; No shell or metta tools are registered in this fixture.
 !(change-state! &test-instructions-dir (joinPath ((projectRootDirectory) "plugins" "workflow" "instructions")))
 !(test (invalid-workflow-rejected "../../../memory/workflow_space") True)
 !(test (invalid-workflow-rejected "./test-workflow") True)
 !(test (invalid-workflow-rejected "test-workflow;") True)
 !(test (rejected-workflow "missing-workflow") True)
 !(test (get-state &workflow_active_name) "")
-!(test (count-test-skill) 0)
+!(test (count-test-tool) 0)
 
-(= (count-research-skills)
-   ((expression-count-item (getSkills) (research-start "Create research project folders" (research_name topic)))
-    (expression-count-item (getSkills) (research-step "Mark research step done" (research_name step result next_action)))
-    (expression-count-item (getSkills) (research-checkpoint "Pause for user approval" (researchname message)))
-    (expression-count-item (getSkills) (research-complete "Finish research and unload workflow" (researchname)))
-    (expression-count-item (getSkills) (load-research-dynamic-instructions " Load a generated file into active context" (researchname_in_quotes filename_in_quotes)))
-    (expression-count-item (getSkills) (research-write-file "Write a UTF-8 file inside an existing research project" (research_name relative_path content)))
-    (expression-count-item (getSkills) (researchDir "Get research directory" ()))))
+(= (count-research-tools)
+   ((expression-count-item (getRegisteredTools) (research-start "Create research project folders" (research_name topic)))
+    (expression-count-item (getRegisteredTools) (research-step "Mark research step done" (research_name step result next_action)))
+    (expression-count-item (getRegisteredTools) (research-checkpoint "Pause for user approval" (researchname message)))
+    (expression-count-item (getRegisteredTools) (research-complete "Finish research and unload workflow" (researchname)))
+    (expression-count-item (getRegisteredTools) (load-research-dynamic-instructions " Load a generated file into active context" (researchname_in_quotes filename_in_quotes)))
+    (expression-count-item (getRegisteredTools) (research-write-file "Write a UTF-8 file inside an existing research project" (research_name relative_path content)))
+    (expression-count-item (getRegisteredTools) (researchDir "Get research directory" ()))))
 
 !(test (progn
          (collapse (workflow-load-instructions "test-workflow"))
-         (count-test-skill))
+         (count-test-tool))
        1)
 
 !(test (let $res (collapse (workflow-load-instructions test-workflow))
@@ -71,50 +73,50 @@
 
 !(test (progn
          (collapse (workflow-load-instructions test-workflow))
-         (count-test-skill))
+         (count-test-tool))
        1)
 
 !(test (progn
-         (add-skill test-skill "Test skill to demonstrate workflow by sending message to the user" (message))
-         (count-test-skill))
+         (add-tool test-tool "Test tool to demonstrate workflow by sending message to the user" (message))
+         (count-test-tool))
        1)
 
 !(test (progn
          (collapse (workflow-unload-instructions))
-         (count-test-skill))
+         (count-test-tool))
        0)
 
 !(test (progn
          (collapse (workflow-load-instructions test-workflow))
-         (count-test-skill))
+         (count-test-tool))
        1)
 
 !(test (progn
          (collapse (workflow-unload-instructions))
-         (count-test-skill))
+         (count-test-tool))
        0)
 
 !(test (progn
          (collapse (workflow-load-instructions research-workflow))
-         (count-research-skills))
+         (count-research-tools))
        (1 1 1 1 1 1 1))
 
 !(test (progn
          (collapse (workflow-unload-instructions))
-         (count-research-skills))
+         (count-research-tools))
        (0 0 0 0 0 0 0))
 
 !(test (progn
          (collapse (workflow-load-instructions research-workflow))
-         (count-research-skills))
+         (count-research-tools))
        (1 1 1 1 1 1 1))
 
 !(test (progn
          (collapse (workflow-unload-instructions))
-         (count-research-skills))
+         (count-research-tools))
        (0 0 0 0 0 0 0))
 
-!(test (collapse (match &self (dynamic-skill nop (nop $description $args)) ($description $args)))
+!(test (collapse (match &self (dynamic-tool nop (nop $description $args)) ($description $args)))
        (("Perform no action." ())))
 
 !(test (let $res (nop)
@@ -126,15 +128,43 @@
 (= (pluginWorkflowMemoryDir) (joinPath ((memoryDirectory) "workflow_space")))
 !(test (py-call (fileio.prepare_workflow_directory (memoryDirectory) (pluginWorkflowMemoryDir))) True)
 
+(= (compat-file $file) (joinPath ((memoryDirectory) "compat" $file)))
+!(make-dirs (joinPath ((memoryDirectory) "compat")))
+!(write-file (compat-file "SKILL.md") "Fixture instructions")
+!(change-state! &test-instructions-dir (memoryDirectory))
+
+;; Instructions alone are a complete workflow.
+!(collapse (workflow-load-instructions "compat"))
+!(test (get-state &workflow_active_name) "compat")
+!(collapse (workflow-unload-instructions))
+!(test (get-state &workflow_active_name) "")
+
+;; Existing workflows use the original filename and declaration head.
+!(write-file (compat-file "skill.metta") "(skill legacy-probe \"Legacy\" ())")
+(= (legacy-count) (expression-count-item (getRegisteredTools) (legacy-probe "Legacy" ())))
+(= (current-count) (expression-count-item (getRegisteredTools) (current-probe "Current" ())))
+!(collapse (workflow-load-instructions "compat"))
+!(test (legacy-count) 1)
+!(collapse (workflow-unload-instructions))
+!(test (legacy-count) 0)
+
+;; During migration only the canonical file is loaded.
+!(write-file (compat-file "tools.metta") "(tool current-probe \"Current\" ())")
+!(collapse (workflow-load-instructions "compat"))
+!(test ((legacy-count) (current-count)) (0 1))
+!(collapse (workflow-unload-instructions))
+!(test ((legacy-count) (current-count)) (0 0))
+!(change-state! &test-instructions-dir (joinPath ((projectRootDirectory) "plugins" "workflow" "instructions")))
+
 ;; Discovery also excludes invalid names when those directories exist.
 !(make-dirs (joinPath ((pluginWorkflowMemoryDir) "test-workflow;")))
 !(make-dirs (joinPath ((pluginWorkflowMemoryDir) "listed-workflow")))
 !(test (directory-dirs (pluginWorkflowMemoryDir)) ("listed-workflow"))
 
 ;; Fail any attempt to invoke the shell in this test process, even after
-;; removing the agent-facing skill from the registry.
-!(remove-skill shell)
-!(test (collapse (match &self (dynamic-skill shell $_) shell)) ())
+;; removing the agent-facing tool from the registry.
+!(remove-tool shell)
+!(test (collapse (match &self (dynamic-tool shell $_) shell)) ())
 !(translatePredicate (abolish (Predicate (quote (/ shell 2)))))
 !(change-state! &test-shell-called False)
 (= (shell $command)

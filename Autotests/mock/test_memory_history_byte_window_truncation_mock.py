@@ -13,8 +13,8 @@ Run:
 import time
 
 from helpers import (
-    Checker, HISTORY_FILE, dexec, find_skill_calls, make_prompt,
-    send_prompt, wait_for_skill_call,
+    Checker, HISTORY_FILE, dexec, find_tool_calls, make_prompt,
+    send_prompt, wait_for_tool_call,
 )
 
 MAX_HISTORY_BYTES = 30000
@@ -56,7 +56,7 @@ def test_memory_history_byte_window_truncation_mock(llm, comm):
             c.fail("comm-1", "could not deliver turn 1 prompt within 60s")
         c.ok("comm-1", f"run-id={c.run_id}")
 
-        send_arg = wait_for_skill_call(
+        send_arg = wait_for_tool_call(
             c.run_id, "send", timeout=60, arg_substr=early_marker,
         )
         if send_arg is None:
@@ -78,7 +78,7 @@ def test_memory_history_byte_window_truncation_mock(llm, comm):
         prompt2 = make_prompt(
             c.run_id + 1,
             "Please write a long padding entry to long-term memory using the "
-            "remember skill. The next message contains the exact string to "
+            "remember tool. The next message contains the exact string to "
             "remember verbatim. Acknowledge with a short send.",
         )
         c.add_cleanup_marker(str(c.run_id + 1))
@@ -91,7 +91,7 @@ def test_memory_history_byte_window_truncation_mock(llm, comm):
         c.ok("comm-2", f"run-id={c.run_id + 1}")
 
         c.step("verify the padding (remember ...) call landed")
-        rem_arg = wait_for_skill_call(
+        rem_arg = wait_for_tool_call(
             c.run_id + 1, "remember", timeout=120, arg_substr=padding_marker,
         )
         if rem_arg is None:

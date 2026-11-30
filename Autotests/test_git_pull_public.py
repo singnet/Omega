@@ -3,7 +3,7 @@ from helpers import (
     Checker,
     dexec,
     dexec_root,
-    find_skill_calls,
+    find_tool_calls,
     get_git_remote,
     make_prompt,
     send_prompt,
@@ -198,7 +198,7 @@ def test_git_pull_public():
         c.ok("origin", actual_remote)
 
         c.step("verify agent invoked shell with git clone")
-        sh_calls = find_skill_calls(c.run_id, "shell") or []
+        sh_calls = find_tool_calls(c.run_id, "shell") or []
 
         if not any("git" in a and "clone" in a for a in sh_calls):
             print(

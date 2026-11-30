@@ -1,32 +1,32 @@
 """
-Mock variant of test_skill_metta.
+Mock variant of test_tool_metta.
 
 The mocked LLM response invokes (metta ...) on a tiny arithmetic
 expression and sends back a reply that quotes the result. The metta
-skill itself runs for real inside the agent's PeTTa runtime.
+tool itself runs for real inside the agent's PeTTa runtime.
 
 Run:
-    pytest test_skill_metta_mock.py -s
+    pytest test_tool_metta_mock.py -s
 """
 import re
 
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, send_prompt,
-    wait_for_skill_call,
+    Checker, find_tool_calls, make_prompt, send_prompt,
+    wait_for_tool_call,
 )
 
 
-def test_skill_metta_mock(llm, comm):
-    with Checker("metta skill invocation (mock)") as c:
+def test_tool_metta_mock(llm, comm):
+    with Checker("metta tool invocation (mock)") as c:
         print(f"\n=== Omega: metta mock (run-id {c.run_id}) ===",
               flush=True)
 
         c.step("send prompt via comm channel with mocked metta + send response")
         prompt = make_prompt(
             c.run_id,
-            "Please demonstrate your `metta` skill: pick any short MeTTa "
-            "expression you like, evaluate it via the metta skill, and tell "
+            "Please demonstrate your `metta` tool: pick any short MeTTa "
+            "expression you like, evaluate it via the metta tool, and tell "
             "me what it returned. One short reply is enough.",
         )
         # Evaluate (+ 2 2) via metta and report result of 4. The agent's
@@ -35,22 +35,22 @@ def test_skill_metta_mock(llm, comm):
         llm.set_answer(
             prompt,
             [("metta", { "sexpression": "(+ 2 2)" }),
-             ("send", { "content": "The metta skill evaluated (+ 2 2) and returned 4." })],
+             ("send", { "content": "The metta tool evaluated (+ 2 2) and returned 4." })],
         )
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver prompt within 60s")
         c.ok("comm", f"run-id={c.run_id}")
 
         c.step("verify agent invoked (metta ...)")
-        metta_arg = wait_for_skill_call(c.run_id, "metta", timeout=30)
+        metta_arg = wait_for_tool_call(c.run_id, "metta", timeout=30)
         if metta_arg is None:
-            calls = find_skill_calls(c.run_id, "metta") or []
+            calls = find_tool_calls(c.run_id, "metta") or []
             c.fail("metta invoked",
                    f"no (metta ...) within timeout. Got: {calls[:2]}")
         c.ok("metta invoked", f"arg={metta_arg[:80]!r}")
 
         c.step("verify agent then sent a reply that references the result")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30)
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30)
         if send_arg is None:
             c.fail("send invoked", "agent did not send a reply after metta")
         if not re.search(r"\d", send_arg):

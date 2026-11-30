@@ -8,11 +8,11 @@ import re
 import urllib.request
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, send_prompt,
-    try_with_clarification, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, send_prompt,
+    try_with_clarification, wait_for_tool_match,
 )
 
-SEARCH_SKILLS = ("websearch",)
+SEARCH_TOOLS = ("websearch",)
 
 VALENCIA_LAT = 39.47
 VALENCIA_LON = -0.38
@@ -53,10 +53,10 @@ def test_search_weather():
         c.step("wait for search call with Valencia query (graded)")
 
         def has_valencia_search():
-            for skill in SEARCH_SKILLS:
-                for a in find_skill_calls(c.run_id, skill) or []:
+            for tool in SEARCH_TOOLS:
+                for a in find_tool_calls(c.run_id, tool) or []:
                     if "valencia" in a.lower():
-                        return (skill, a)
+                        return (tool, a)
             return None
 
         clarification = (
@@ -70,10 +70,10 @@ def test_search_weather():
         )
         c.set_grade(grade)
         if grade == Checker.GRADE_FAIL:
-            seen = {s: find_skill_calls(c.run_id, s) or [] for s in SEARCH_SKILLS}
+            seen = {s: find_tool_calls(c.run_id, s) or [] for s in SEARCH_TOOLS}
             c.fail("search invoked", f"no search with 'valencia'. Got: {seen}")
-        skill, arg = hit
-        c.ok(f"{skill} invoked", f"arg={arg!r} (grade={grade})")
+        tool, arg = hit
+        c.ok(f"{tool} invoked", f"arg={arg!r} (grade={grade})")
 
         c.step("wait for (send ...) carrying a plausible Celsius temperature")
 
@@ -81,11 +81,11 @@ def test_search_weather():
             return any(-20 <= float(n) <= 50
                        for n in re.findall(r"-?\d+(?:\.\d+)?", s))
 
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             c.run_id, "send", has_plausible_temp, timeout=240,
         )
         if send_arg is None:
-            all_sends = find_skill_calls(c.run_id, "send") or []
+            all_sends = find_tool_calls(c.run_id, "send") or []
             last = all_sends[-1] if all_sends else "<none>"
             c.fail("send with temp", f"no send with plausible temp. Last: {last!r}")
         c.ok("send invoked", f"{len(send_arg)} chars")

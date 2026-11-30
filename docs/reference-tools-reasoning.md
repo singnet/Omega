@@ -1,6 +1,6 @@
 # Reference — Reasoning Tool
 
-Defined in `src/skills.metta`. Backed by two reasoning engines in `lib_nal.metta` and `lib_pln.metta`.
+Defined in `src/tools.metta`. Backed by two reasoning engines in `lib_nal.metta` and `lib_pln.metta`.
 
 ---
 

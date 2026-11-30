@@ -21,7 +21,7 @@
 !(import! &self (library Omega ./src/providers))
 !(import! &self (library Omega ./profile/policy))
 !(import! &self (library Omega ./src/fileio.py))
-!(import! &self (library Omega ./src/skills))
+!(import! &self (library Omega ./src/tools))
 !(import! &self (library Omega ./src/websearch.py))
 !(import! &self (library Omega ./src/memory))
 !(import! &self (library Omega ./src/loop))

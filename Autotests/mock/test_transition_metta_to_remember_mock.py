@@ -14,8 +14,8 @@ import subprocess
 import time
 
 from helpers import (
-    CHROMA_SQLITE, CONTAINER, Checker, find_skill_calls, make_prompt,
-    send_prompt, wait_for_skill_call,
+    CHROMA_SQLITE, CONTAINER, Checker, find_tool_calls, make_prompt,
+    send_prompt, wait_for_tool_call,
 )
 
 
@@ -52,7 +52,7 @@ def test_transition_metta_to_remember_mock(llm, comm):
         prompt = make_prompt(
             c.run_id,
             f"Premises: 'Sam and Garfield are friends', and "
-            f"'Garfield is an animal'. Use the metta skill to combine them "
+            f"'Garfield is an animal'. Use the metta tool to combine them "
             f"with NAL inheritance, then commit the conclusion to long-term "
             f"memory tagged '{conclusion_marker}'.",
         )
@@ -77,17 +77,17 @@ def test_transition_metta_to_remember_mock(llm, comm):
         c.ok("comm", f"run-id={c.run_id}")
 
         c.step("verify (metta ...) was invoked")
-        metta_arg = wait_for_skill_call(c.run_id, "metta", timeout=60)
+        metta_arg = wait_for_tool_call(c.run_id, "metta", timeout=60)
         if metta_arg is None:
             c.fail("metta invoked", "no (metta ...) call observed")
         c.ok("metta invoked", f"arg={metta_arg[:80]!r}")
 
         c.step("verify (remember ...) was invoked with conclusion marker")
-        rem_arg = wait_for_skill_call(
+        rem_arg = wait_for_tool_call(
             c.run_id, "remember", timeout=60, arg_substr=conclusion_marker,
         )
         if rem_arg is None:
-            calls = find_skill_calls(c.run_id, "remember") or []
+            calls = find_tool_calls(c.run_id, "remember") or []
             c.fail("remember invoked",
                    f"no (remember ...) with {conclusion_marker!r}. "
                    f"Got: {[a[:60] for a in calls[:3]]}")

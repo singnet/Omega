@@ -3,9 +3,9 @@ Mock test: explicit transition working-memory -> long-term memory.
 
 Turn 1: the agent pins a checklist into working memory.
 Turn 2: the agent is asked to commit the pin to long-term memory via
-        the remember skill.
+        the remember tool.
 
-Verification: both skill calls landed, and the ChromaDB vector count
+Verification: both tool calls landed, and the ChromaDB vector count
 grew by exactly one — i.e., the working-memory item was promoted to
 the persistent embedding store.
 
@@ -16,8 +16,8 @@ import subprocess
 import time
 
 from helpers import (
-    CHROMA_SQLITE, CONTAINER, Checker, find_skill_calls, make_prompt,
-    send_prompt, wait_for_skill_call,
+    CHROMA_SQLITE, CONTAINER, Checker, find_tool_calls, make_prompt,
+    send_prompt, wait_for_tool_call,
 )
 
 
@@ -52,7 +52,7 @@ def test_transition_pin_to_remember_mock(llm, comm):
             c.run_id,
             f"I have three release-name candidates I want you to track in "
             f"working memory: A, B, C. Tag the set as '{marker}'. Use the "
-            f"pin skill and acknowledge with a short send.",
+            f"pin tool and acknowledge with a short send.",
         )
         llm.set_answer(
             prompt1,
@@ -63,11 +63,11 @@ def test_transition_pin_to_remember_mock(llm, comm):
             c.fail("comm-1", "could not deliver turn 1 prompt within 60s")
         c.ok("comm-1", f"run-id={c.run_id}")
 
-        pin_arg = wait_for_skill_call(
+        pin_arg = wait_for_tool_call(
             c.run_id, "pin", timeout=60, arg_substr=marker,
         )
         if pin_arg is None:
-            calls = find_skill_calls(c.run_id, "pin") or []
+            calls = find_tool_calls(c.run_id, "pin") or []
             c.fail("pin invoked",
                    f"no (pin ...) with {marker!r}. "
                    f"Got: {[a[:60] for a in calls[:3]]}")
@@ -86,7 +86,7 @@ def test_transition_pin_to_remember_mock(llm, comm):
             recall_id,
             f"The pin tagged '{marker}' I gave you in the previous turn is "
             f"important — please commit it to long-term memory now using "
-            f"the remember skill. Acknowledge with a short send.",
+            f"the remember tool. Acknowledge with a short send.",
         )
         llm.set_answer(
             prompt2,
@@ -98,11 +98,11 @@ def test_transition_pin_to_remember_mock(llm, comm):
         c.ok("comm-2", f"run-id={recall_id}")
 
         c.step("verify remember was invoked with the same marker")
-        rem_arg = wait_for_skill_call(
+        rem_arg = wait_for_tool_call(
             recall_id, "remember", timeout=60, arg_substr=marker,
         )
         if rem_arg is None:
-            calls = find_skill_calls(recall_id, "remember") or []
+            calls = find_tool_calls(recall_id, "remember") or []
             c.fail("remember invoked",
                    f"no (remember ...) with {marker!r}. "
                    f"Got: {[a[:60] for a in calls[:3]]}")

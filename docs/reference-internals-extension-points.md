@@ -4,18 +4,18 @@ Where to plug in new behavior, in order of increasing depth.
 
 ## Add a tool
 
-Most common extension. A built-in tool takes two edits in `src/skills.metta`:
+Most common extension. A built-in tool takes two edits in `src/tools.metta`:
 
-1. A registration line `!(add-skill my-tool "<description>" (<argument> ...))` next to the existing `!(add-skill ...)` lines. The description goes into the tool schema sent to the LLM, and each element of the argument tuple becomes a string parameter of that schema.
+1. A registration line `!(add-tool my-tool "<description>" (<argument> ...))` next to the existing `!(add-tool ...)` lines. The description goes into the tool schema sent to the LLM, and each element of the argument tuple becomes a string parameter of that schema.
 2. A `(= (my-tool $arg) ...)` definition, either pure MeTTa or a `py-call` / `translatePredicate`.
 
-A MeTTa plugin does the same from its `loadOmegaPlugin`: it calls `add-skill` and defines the function in its own file (see [reference-plugin-api.md](./reference-plugin-api.md#other-agent-related-apis)). `remove-skill` unregisters a tool, built-in ones included.
+A MeTTa plugin does the same from its `loadOmegaPlugin`: it calls `add-tool` and defines the function in its own file (see [reference-plugin-api.md](./reference-plugin-api.md#other-agent-related-apis)). `remove-tool` unregisters a tool, built-in ones included.
 
 Full walkthrough: [tutorial-03-writing-a-custom-tool.md](./tutorial-03-writing-a-custom-tool.md).
 
 ## Add a skill
 
-A skill is a directory in `plugins/workflow/instructions`, or in the directory set by `pluginWorkflowInstructionsDir`. Its `description.txt` holds the one-line description the agent sees in the list of workflows, `SKILL.md` holds the instructions in the [Agent Skills](https://agentskills.io/specification) format, and the optional `skill.metta` declares the tools of the skill with `(skill ...)` entries and defines them. The workflow plugin lists the skill when the agent starts or after `workflow-refresh-list`, and the agent loads it with `workflow-load-instructions`. [plugins/workflow/README.md](../plugins/workflow/README.md) describes the files, and [research-workflow](../plugins/workflow/instructions/research-workflow) is a complete example.
+A skill is a directory in `plugins/workflow/instructions`, or in the directory set by `pluginWorkflowInstructionsDir`. Its `description.txt` holds the one-line description the agent sees in the list of workflows, `SKILL.md` holds the instructions in the [Agent Skills](https://agentskills.io/specification) format, and the optional `tools.metta` declares the tools of the skill with `(tool ...)` entries and defines them. The workflow plugin lists the skill when the agent starts or after `workflow-refresh-list`, and the agent loads it with `workflow-load-instructions`. [plugins/workflow/README.md](../plugins/workflow/README.md) describes the files, and [research-workflow](../plugins/workflow/instructions/research-workflow) is a complete example.
 
 ## Add a channel
 

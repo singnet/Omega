@@ -1,6 +1,6 @@
 """In-process unit tests for src/fileio.py (verified file writes).
 
-The write-file / append-file / write-file-b64 skills return a result string
+The write-file / append-file / write-file-b64 tools return a result string
 built from a read-back of the file on disk (size, sha256, head/tail) — ground
 truth the agent relays instead of a static success atom it could confabulate
 around. Failures return explicit *-FAILED strings instead of raising.

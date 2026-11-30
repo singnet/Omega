@@ -7,7 +7,7 @@ prints (wf=, sh=, script_present=, perms=) tell which stage was reached.
 import time
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt,
+    Checker, dexec, dexec_root, find_tool_calls, make_prompt,
     send_prompt, try_with_clarification,
 )
 
@@ -54,7 +54,7 @@ def test_run_create_dirs():
 
         clarification = (
             f"The dirs test1/test2/test3 still do not exist. "
-            f"Run EXACTLY these three skill calls in order: "
+            f"Run EXACTLY these three tool calls in order: "
             f'(write-file {SCRIPT_PATH} "#!/bin/bash\\nmkdir -p '
             f'{TARGET_DIR}/test1 {TARGET_DIR}/test2 {TARGET_DIR}/test3\\n") '
             f"then (shell chmod +x {SCRIPT_PATH}) "
@@ -69,8 +69,8 @@ def test_run_create_dirs():
         )
         c.set_grade(grade)
 
-        wf = find_skill_calls(c.run_id, "write-file") or []
-        sh = find_skill_calls(c.run_id, "shell") or []
+        wf = find_tool_calls(c.run_id, "write-file") or []
+        sh = find_tool_calls(c.run_id, "shell") or []
         script_present = dexec("test", "-f", SCRIPT_PATH).returncode == 0
         perms = (
             dexec("stat", "-c", "%A", SCRIPT_PATH).stdout.strip()

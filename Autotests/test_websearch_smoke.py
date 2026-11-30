@@ -1,5 +1,5 @@
 """
-Smoke (OMEGA-140): the web search skill actually returns results.
+Smoke (OMEGA-140): the web search tool actually returns results.
 
 Runs the real `websearch.search_` inside the container against live
 DuckDuckGo (via ddgs), so it catches the OMEGA-138 failure mode where

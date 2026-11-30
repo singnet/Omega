@@ -4,7 +4,7 @@ Workflow loading plugin allows loading skills written in the [Agent Skills
 format](https://agentskills.io/specification). A skill is a directory with a
 `SKILL.md` file, and this plugin refers to a skill as a workflow. Each workflow
 consists of short description in `description.txt` file, detailed description
-in `SKILL.md` file and optionally `skill.metta` file which contains the
+in `SKILL.md` file and optionally `tools.metta` file which contains the
 implementation of the related tools in MeTTa language.
 
 [Research workflow](./instructions/research-workflow) is a ready-to-use example
@@ -41,36 +41,41 @@ description: Created to check how SKILL.md is loaded to Omega.
 Next are instructions and MeTTa  functions  that should be performed step by step
 # Test Workflow (Omega)
 ## Step 1 - demonstrate usage of tools
-- Call test-skill with "This is a test workflow demonstration" message
+- Call test-tool with "This is a test workflow demonstration" message
 ## Step 2 - complete workflow
 - Call `(workflow-unload-instructions)`
 ```
 
-`skill.metta` (optional) contains the list of tools which the workflow adds
+`tools.metta` (optional) contains the list of tools which the workflow adds
 while it is active and additional MeTTa functions which are mentioned in
 `SKILL.md` file.
 
 Tool descriptions are added as high-level expressions. Each such expression
-adds one tool to the Omega. First atom of the expression is `skill` symbol
-and other atoms are parameters of the `add-skill` function, which the plugin
+adds one tool to the Omega. First atom of the expression is `tool` symbol
+and other atoms are parameters of the `add-tool` function, which the plugin
 calls to add the tool when the workflow is loaded. See
-[`skills.metta`](/src/skills.metta) for details. Tool implementations are
+[`tools.metta`](/src/tools.metta) for details. Tool implementations are
 added as MeTTa functions.
 
 For example:
 ```metta
-(skill test-skill "Test skill to demonstrate workflow by sending message to the user" (message))
+(tool test-tool "Test tool to demonstrate workflow by sending message to the user" (message))
 
-(= (test-skill $message)
+(= (test-tool $message)
    (send $message))
 ```
+
+Existing workflows can keep their `skill.metta` file with `(skill ...)`
+declarations. To migrate, rename the file to `tools.metta` and change the
+declaration head to `tool`. When both files exist, Omega loads only
+`tools.metta`. Workflows that only need instructions can omit both files.
 
 ## Using workflow
 
 The plugin adds three tools of its own. `workflow-load-instructions` loads the
-workflow with the given name and adds the tools from its `skill.metta`.
+workflow with the given name and adds the tools from its `tools.metta`.
 `workflow-unload-instructions` takes no arguments and removes the active
-instructions together with all tools added from `skill.metta` files.
+instructions together with all tools added from `tools.metta` files.
 `workflow-refresh-list` is described below. While a workflow is active,
 `workflow-load-instructions` rejects another one with the error `There is an
 active workflow`, so the first workflow has to be unloaded before the next one

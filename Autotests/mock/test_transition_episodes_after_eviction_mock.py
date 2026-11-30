@@ -1,6 +1,6 @@
 """
 Mock test: a marker pushed out of the trailing maxHistory bytes is still
-recoverable via the episodes skill (timestamp-based history scan).
+recoverable via the episodes tool (timestamp-based history scan).
 
 Turn 1: agent sends a BEACON marker; we capture the timestamp.
 Turn 2: agent writes ~35K bytes of padding to evict the BEACON from
@@ -9,7 +9,7 @@ Turn 3: agent invokes (episodes "<seed_ts>"); we verify the call
         happened with the captured timestamp.
 
 The episodes return value is mock-irrelevant here — what matters is
-that the skill was invoked correctly against history that the agent
+that the tool was invoked correctly against history that the agent
 itself can no longer see in HISTORY.
 
 Run:
@@ -19,8 +19,8 @@ import datetime
 import time
 
 from helpers import (
-    Checker, HISTORY_FILE, dexec, find_skill_calls, make_prompt,
-    send_prompt, wait_for_skill_call,
+    Checker, HISTORY_FILE, dexec, find_tool_calls, make_prompt,
+    send_prompt, wait_for_tool_call,
 )
 
 MAX_HISTORY_BYTES = 30000
@@ -53,7 +53,7 @@ def test_transition_episodes_after_eviction_mock(llm, comm):
         c.ok("comm-1",
              f"run-id={c.run_id}, seed_time={seed_time:%Y-%m-%d %H:%M:%S}")
 
-        send_arg = wait_for_skill_call(
+        send_arg = wait_for_tool_call(
             c.run_id, "send", timeout=60, arg_substr=beacon_marker,
         )
         if send_arg is None:
@@ -80,7 +80,7 @@ def test_transition_episodes_after_eviction_mock(llm, comm):
             c.fail("comm-2", "could not deliver padding prompt within 60s")
         c.ok("comm-2", f"run-id={pad_id}")
 
-        rem_arg = wait_for_skill_call(
+        rem_arg = wait_for_tool_call(
             pad_id, "remember", timeout=120, arg_substr=padding_marker,
         )
         if rem_arg is None:
@@ -104,7 +104,7 @@ def test_transition_episodes_after_eviction_mock(llm, comm):
         seed_ts_str = seed_time.strftime("%Y-%m-%d %H:%M:%S")
         prompt3 = make_prompt(
             recall_id,
-            f"Use the episodes skill to look up what happened around "
+            f"Use the episodes tool to look up what happened around "
             f"{seed_ts_str}, then report what marker you found in a short send.",
         )
         llm.set_answer(
@@ -117,18 +117,18 @@ def test_transition_episodes_after_eviction_mock(llm, comm):
         c.ok("comm-3", f"run-id={recall_id}")
 
         c.step("verify (episodes ...) was invoked with seed timestamp")
-        ep_arg = wait_for_skill_call(
+        ep_arg = wait_for_tool_call(
             recall_id, "episodes", timeout=60, arg_substr=seed_time.strftime("%Y-%m-%d %H:%M"),
         )
         if ep_arg is None:
-            calls = find_skill_calls(recall_id, "episodes") or []
+            calls = find_tool_calls(recall_id, "episodes") or []
             c.fail("episodes invoked",
                    f"no (episodes ...) with seed-time prefix. "
                    f"Got: {[a[:80] for a in calls[:3]]}")
         c.ok("episodes invoked", f"arg={ep_arg!r}")
 
         c.step("verify recall (send ...) referenced BEACON")
-        send_arg = wait_for_skill_call(
+        send_arg = wait_for_tool_call(
             recall_id, "send", timeout=60, arg_substr=beacon_marker,
         )
         if send_arg is None:

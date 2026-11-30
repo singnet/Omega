@@ -4,7 +4,7 @@ This page traces what happens between an LLM response landing in the loop and a 
 
 ## Tool schema
 
-Each turn the loop sends the model the list of tools as structured data. `collectTools` calls `providers.getTools` with the result of `getSkills`, the list of `(name description arguments)` triples that `add-skill` registered. Every triple becomes one schema:
+Each turn the loop sends the model the list of tools as structured data. `collectTools` calls `providers.getTools` with the result of `getRegisteredTools`, the list of `(name description arguments)` triples that `add-tool` registered. Every triple becomes one schema:
 
 - the tool name and its description;
 - one parameter per argument name, each of type `string` and all required;
@@ -50,7 +50,7 @@ MeTTa evaluates the head of the expression against the AtomSpace. Most tools are
 (= (metta $str)      ...)
 ```
 
-So `(read-file "/tmp/notes.txt")` matches the equation for `read-file` and runs its body. `metta` parses its string with `sread` before it evaluates it. `shell` has no MeTTa equation. Instead, `src/skills.metta` imports the Prolog predicate `shell/2` from `src/skills.pl` as a function with `import_prolog_functions_from_file`.
+So `(read-file "/tmp/notes.txt")` matches the equation for `read-file` and runs its body. `metta` parses its string with `sread` before it evaluates it. `shell` has no MeTTa equation. Instead, `src/tools.metta` imports the Prolog predicate `shell/2` from `src/tools.pl` as a function with `import_prolog_functions_from_file`.
 
 Bridges enter via:
 

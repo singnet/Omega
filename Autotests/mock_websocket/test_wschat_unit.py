@@ -7,7 +7,7 @@ lazily, only when actually connecting). That makes them CI-eligible in the same
 job as test_comm / test_llm / test_rpc — they catch regressions in the dedup,
 A | B | C merge, outbox and frame-parsing logic on every run.
 
-The end-to-end wiring (channels.metta websocket dispatch, send skill ->
+The end-to-end wiring (channels.metta websocket dispatch, send tool ->
 agent_message, real drain -> LLM) is covered separately by the
 test_*_ws_mock.py integration suite, which needs a `-t websocket` container.
 """

@@ -289,14 +289,14 @@ Sends "Acknowledge with one short line that you received marker `<run_id>`." and
 
 ## Tools
 
-### 15. test_skill_metta_slack_mock.py
+### 15. test_tool_metta_slack_mock.py
 
 Asks the agent to evaluate a short MeTTa expression and report the result.
 
-- Mock answer: `(metta "(+ 2 2)") (send "The metta skill evaluated (+ 2 2) and returned 4.")`.
+- Mock answer: `(metta "(+ 2 2)") (send "The metta tool evaluated (+ 2 2) and returned 4.")`.
 - Checks: `(metta ...)` was invoked; the agent then issued a `(send ...)`. Semantic correctness of the MeTTa expression is not checked; the goal is to exercise the tool.
 
-### 16. test_skill_pin_slack_mock.py
+### 16. test_tool_pin_slack_mock.py
 
 Gives a multi-step task ("restarting servers alpha → beta → gamma, just finished alpha") and expects the agent to track progress with `pin`.
 
@@ -344,7 +344,7 @@ Two-turn flow: tells the agent that the user's dog Barney lost a baby tooth, wai
 - Turn 2 mock answer: `(query "Barney tooth") (send "Barney the dog lost his first baby tooth on <YYYY-MM-DD>. The milestone is recorded in my notes.")`.
 - Checks (turn 1): `(remember ...)` was invoked whose argument contains `tooth` or `Barney`. Checks (turn 2): `(query ...)` or `(episodes ...)` was invoked; the reply contains at least one of `dog` / `tooth` / `lost`; the reply contains the captured seed date in `YYYY-MM-DD` format.
 
-### 22. test_skill_query_slack_mock.py
+### 22. test_tool_query_slack_mock.py
 
 Two-turn flow: plant a unique color (`azure-<run_id>`) via `remember`, wait for embeddings to settle, then ask the agent to recall it via `query` (embedding lookup, not timestamp lookup).
 
@@ -352,7 +352,7 @@ Two-turn flow: plant a unique color (`azure-<run_id>`) via `remember`, wait for 
 - Turn 2 mock answer: `(query "favorite color") (send "Your favorite color is azure-<run_id>.")`.
 - Checks (turn 1): `(remember ...)` carried the secret color. Checks (turn 2): `(query ...)` was invoked; the reply mentions the secret color verbatim.
 
-### 23. test_skill_episodes_slack_mock.py
+### 23. test_tool_episodes_slack_mock.py
 
 Two-turn flow: send a message tagged with a unique keyword (no `remember`), capture the timestamp, then ask the agent to use `episodes` (timestamp lookup, not `query`) to recall what was discussed at that earlier time.
 

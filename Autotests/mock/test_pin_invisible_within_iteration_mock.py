@@ -1,7 +1,7 @@
 """
 Mock test (negative): a (pin ...) emitted within an iteration is NOT
 visible inside the same iteration's HISTORY context. The prompt is
-assembled BEFORE skill evaluation, so the pin block — written by
+assembled BEFORE tool evaluation, so the pin block — written by
 addToHistory at the END of the iteration — only enters HISTORY at the
 next prompt-build.
 
@@ -16,8 +16,8 @@ import subprocess
 import time
 
 from helpers import (
-    CONTAINER, Checker, find_skill_calls, make_prompt, send_prompt,
-    wait_for_skill_call,
+    CONTAINER, Checker, find_tool_calls, make_prompt, send_prompt,
+    wait_for_tool_call,
 )
 
 
@@ -67,11 +67,11 @@ def test_pin_invisible_within_iteration_mock(llm, comm):
         c.ok("comm", f"run-id={c.run_id}")
 
         c.step("verify (pin ...) was actually invoked with the marker")
-        pin_arg = wait_for_skill_call(
+        pin_arg = wait_for_tool_call(
             c.run_id, "pin", timeout=60, arg_substr=marker,
         )
         if pin_arg is None:
-            calls = find_skill_calls(c.run_id, "pin") or []
+            calls = find_tool_calls(c.run_id, "pin") or []
             c.fail("pin invoked",
                    f"no (pin ...) with {marker!r}. "
                    f"Got: {[a[:60] for a in calls[:3]]}")

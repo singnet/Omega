@@ -5,11 +5,11 @@ Run:
     pytest test_search_basic.py -s
 """
 from helpers import (
-    Checker, make_prompt, send_prompt, wait_for_any_skill_call,
-    wait_for_skill_call, wait_for_history_keyword, find_skill_calls,
+    Checker, make_prompt, send_prompt, wait_for_any_tool_call,
+    wait_for_tool_call, wait_for_history_keyword, find_tool_calls,
 )
 
-SEARCH_SKILLS = ("websearch",)
+SEARCH_TOOLS = ("websearch",)
 
 
 def test_search_basic():
@@ -25,16 +25,16 @@ def test_search_basic():
             c.fail("irc", "could not deliver prompt within 60s")
         c.ok("irc", f"run-id={c.run_id}")
 
-        c.step("verify agent invoked the search skill")
-        skill, arg = wait_for_any_skill_call(
-            c.run_id, SEARCH_SKILLS, timeout=60, arg_substr="singularity",
+        c.step("verify agent invoked the search tool")
+        tool, arg = wait_for_any_tool_call(
+            c.run_id, SEARCH_TOOLS, timeout=60, arg_substr="singularity",
         )
         if arg is None:
-            seen = {s: find_skill_calls(c.run_id, s) or [] for s in SEARCH_SKILLS}
+            seen = {s: find_tool_calls(c.run_id, s) or [] for s in SEARCH_TOOLS}
             c.fail("search invoked", f"no search with 'singularity' arg. Got: {seen}")
-        c.ok(f"{skill} invoked", f"arg={arg!r}")
+        c.ok(f"{tool} invoked", f"arg={arg!r}")
 
-        c.step("verify (send ...) skill contains SingularityNet keywords")
+        c.step("verify (send ...) tool contains SingularityNet keywords")
         # Drop the bare "agi" — three letters is short enough to match
         # unrelated text (e.g. "magic", "agile") and slip a generic reply
         # past as a successful relay. Require terms that are specific to

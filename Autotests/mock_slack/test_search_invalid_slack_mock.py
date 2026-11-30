@@ -2,8 +2,8 @@
 Mock variant of test_search_invalid.
 
 The live test exercises the agent's behaviour on a gibberish query вЂ”
-both the search skill call and the agent's "no results" relay. Under
-the mock we skip the search skill (it would still hit the network) and
+both the search tool call and the agent's "no results" relay. Under
+the mock we skip the search tool (it would still hit the network) and
 deliver the negation reply directly via (send ...). The mock variant
 therefore narrows the assertion to the content of the relay; the live
 variant remains the source of truth for end-to-end behaviour.
@@ -13,7 +13,7 @@ Run:
 """
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, wait_for_tool_match,
 )
 from slack_helpers import sl_send_prompt
 
@@ -57,11 +57,11 @@ def test_search_invalid_slack_mock(llm, sl):
             low = s.lower()
             return any(p in low for p in NEGATION_PHRASES)
 
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             c.run_id, "send", has_negation, timeout=30,
         )
         if send_arg is None:
-            all_sends = find_skill_calls(c.run_id, "send") or []
+            all_sends = find_tool_calls(c.run_id, "send") or []
             last = all_sends[-1] if all_sends else "<none>"
             c.fail(
                 "no-results reply",

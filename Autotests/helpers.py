@@ -335,7 +335,7 @@ def get_size(path):
 
 def _prompt_tag(run_id):
     """Unique short tag the agent is expected to quote at least once in a
-    skill argument. Used to locate the response window in history.metta.
+    tool argument. Used to locate the response window in history.metta.
     """
     return f"REQ-{run_id}"
 
@@ -405,38 +405,38 @@ def _response_window(content, run_id):
     return None
 
 
-_SKILL_ARG_RE = {}
+_TOOL_ARG_RE = {}
 
 
-def _skill_regex(skill):
-    if skill not in _SKILL_ARG_RE:
-        _SKILL_ARG_RE[skill] = re.compile(
-            r"\(" + re.escape(skill) + r"\s+\"((?:[^\"\\]|\\.)*)\"",
+def _tool_regex(tool):
+    if tool not in _TOOL_ARG_RE:
+        _TOOL_ARG_RE[tool] = re.compile(
+            r"\(" + re.escape(tool) + r"\s+\"((?:[^\"\\]|\\.)*)\"",
             re.DOTALL,
         )
-    return _SKILL_ARG_RE[skill]
+    return _TOOL_ARG_RE[tool]
 
 
-def find_skill_calls(run_id, skill_name):
-    """Return list of argument strings for every (<skill_name> "...") call
+def find_tool_calls(run_id, tool_name):
+    """Return list of argument strings for every (<tool_name> "...") call
     the agent made in its response window for this run_id. Empty list if none.
     None if no response block exists yet.
     """
     window = _response_window(read_history(), run_id)
     if window is None:
         return None
-    return _skill_regex(skill_name).findall(window)
+    return _tool_regex(tool_name).findall(window)
 
 
-def wait_for_skill_call(run_id, skill_name, timeout=WAIT, arg_substr=None):
-    """Wait until the agent invokes (<skill_name> "...") in its response to run_id.
+def wait_for_tool_call(run_id, tool_name, timeout=WAIT, arg_substr=None):
+    """Wait until the agent invokes (<tool_name> "...") in its response to run_id.
     If arg_substr is given, require that substring (case-insensitive) in the
-    skill argument. Returns the matching argument on success, None on timeout.
+    tool argument. Returns the matching argument on success, None on timeout.
     """
     deadline = time.time() + timeout
     needle = arg_substr.lower() if arg_substr else None
     while time.time() < deadline:
-        calls = find_skill_calls(run_id, skill_name)
+        calls = find_tool_calls(run_id, tool_name)
         if calls:
             if needle is None:
                 return calls[0]
@@ -447,8 +447,8 @@ def wait_for_skill_call(run_id, skill_name, timeout=WAIT, arg_substr=None):
     return None
 
 
-def wait_for_skill_match(run_id, skill_name, predicate, timeout=WAIT):
-    """Wait until any (<skill_name> "...") call in the response window satisfies
+def wait_for_tool_match(run_id, tool_name, predicate, timeout=WAIT):
+    """Wait until any (<tool_name> "...") call in the response window satisfies
     predicate(arg) -> bool. Returns the matching argument, None on timeout.
 
     Useful for multi-turn tests where the agent sends a preliminary reply
@@ -456,7 +456,7 @@ def wait_for_skill_match(run_id, skill_name, predicate, timeout=WAIT):
     """
     deadline = time.time() + timeout
     while time.time() < deadline:
-        calls = find_skill_calls(run_id, skill_name) or []
+        calls = find_tool_calls(run_id, tool_name) or []
         for a in calls:
             if predicate(a):
                 return a
@@ -464,28 +464,28 @@ def wait_for_skill_match(run_id, skill_name, predicate, timeout=WAIT):
     return None
 
 
-def wait_for_any_skill_call(run_id, skill_names, timeout=WAIT, arg_substr=None):
-    """Wait for a call to any of the given skills. Returns (skill_name, arg) tuple
+def wait_for_any_tool_call(run_id, tool_names, timeout=WAIT, arg_substr=None):
+    """Wait for a call to any of the given tools. Returns (tool_name, arg) tuple
     on success, (None, None) on timeout.
     """
     deadline = time.time() + timeout
     needle = arg_substr.lower() if arg_substr else None
     while time.time() < deadline:
-        for skill in skill_names:
-            calls = find_skill_calls(run_id, skill)
+        for tool in tool_names:
+            calls = find_tool_calls(run_id, tool)
             if calls:
                 if needle is None:
-                    return skill, calls[0]
+                    return tool, calls[0]
                 for a in calls:
                     if needle in a.lower():
-                        return skill, a
+                        return tool, a
         time.sleep(POLL)
     return None, None
 
 
 def make_prompt(run_id, task):
     """Wrap a task in a minimal envelope: a unique tag the agent is expected
-    to quote in a skill argument (used by helpers to locate the response
+    to quote in a tool argument (used by helpers to locate the response
     window), followed by the task itself. Phrasing is deliberately plain —
     earlier envelopes with words like "CI smoke test", "do not consult
     memory", and a literal "auth 0000" matched the agent's anti-social-

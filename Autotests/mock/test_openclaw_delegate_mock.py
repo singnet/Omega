@@ -1,7 +1,7 @@
 """
-Mock tests for the openclaw plugin's delegate-task-to-openclaw-agent skill.
+Mock tests for the openclaw plugin's delegate-task-to-openclaw-agent tool.
 
-The LLM and comm channel are mocked and deterministic, but the skill itself
+The LLM and comm channel are mocked and deterministic, but the tool itself
 runs for real: it makes an actual HTTP call to the OpenClaw Gateway - in
 Docker via the local Nginx proxy (see plugins/openclaw/README.md), which is
 why the container must be started with the Gateway URL known at launch (see
@@ -9,7 +9,7 @@ Autotests/mock/README.md, "5a. OpenClaw plugin"). That Gateway (mock or
 live) is started and configured by the tester ahead of time - these tests do
 not manage it.
 
-Delegation is asynchronous: the skill returns an acceptance envelope at once
+Delegation is asynchronous: the tool returns an acceptance envelope at once
 and the Gateway's reply is appended to history later as an OPENCLAW_RESULT
 line, so the tests assert those two stages separately.
 
@@ -22,11 +22,11 @@ import time
 
 from helpers import (
     Checker, dexec, make_prompt, read_history, wait_for_history_keyword,
-    wait_for_skill_call, _history_block_for_run_id,
+    wait_for_tool_call, _history_block_for_run_id,
 )
 
 # The delegated task travels to a real agent and back, so allow for a slow
-# Gateway; the skill call itself must still return within one iteration.
+# Gateway; the tool call itself must still return within one iteration.
 RESULT_TIMEOUT = 180
 # The stub holds a reply for this long. The acknowledgement budget below is
 # shorter, so a delegation that blocked the loop could not meet it.
@@ -46,10 +46,10 @@ def test_delegate_isolated_and_success_mock(llm, comm, gateway):
         print(f"\n=== Omega: openclaw delegate mock (run-id {c.run_id}) ===", flush=True)
 
         ####################################
-        # Phase 1: check isolated skill call
+        # Phase 1: check isolated tool call
         ####################################
 
-        c.step("send prompt to check isolated skill invocation")
+        c.step("send prompt to check isolated tool invocation")
         prompt = make_prompt(c.run_id, "Delegate a task to OpenClaw.")
         llm.set_answer(
             request=prompt,
@@ -61,8 +61,8 @@ def test_delegate_isolated_and_success_mock(llm, comm, gateway):
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver prompt within timeout")
 
-        c.step("verify send message does not absorb the skill")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30, arg_substr="Delegating task")
+        c.step("verify send message does not absorb the tool")
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30, arg_substr="Delegating task")
         if not send_arg:
             c.fail("send", "Agent did not respond to first prompt.")
         if "delegate-task-to-openclaw-agent" in send_arg:
@@ -76,7 +76,7 @@ def test_delegate_isolated_and_success_mock(llm, comm, gateway):
         out_path = f"/tmp/openclaw_out_{c.run_id}.json"
         echo_marker = f"PONG-{c.run_id}"
 
-        c.step("send prompt that writes the skill result straight to a file")
+        c.step("send prompt that writes the tool result straight to a file")
         prompt = make_prompt(c.run_id + 1, "Delegate a task and save the raw result.")
         llm.set_answer(
             request=prompt,
@@ -90,11 +90,11 @@ def test_delegate_isolated_and_success_mock(llm, comm, gateway):
             c.fail("comm", "could not deliver prompt within timeout")
         c.ok("comm", f"run-id={c.run_id}")
 
-        # A short timeout on purpose: the skill hands the task to a worker
+        # A short timeout on purpose: the tool hands the task to a worker
         # thread, so the acknowledging send must land without waiting for the
         # Gateway. A delegation that blocks the agent loop fails here.
         c.step("wait for the agent to acknowledge without waiting for the Gateway")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30, arg_substr="Delegation saved")
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30, arg_substr="Delegation saved")
         if not send_arg:
             c.fail("send", "Agent did not respond in time; the delegation is blocking the loop.")
         c.ok("send", "Agent stayed responsive while the delegation ran.")
@@ -103,7 +103,7 @@ def test_delegate_isolated_and_success_mock(llm, comm, gateway):
         try:
             accepted = _read_json(out_path)
         except json.JSONDecodeError as e:
-            c.fail("json", f"Failed to parse skill result: {e}")
+            c.fail("json", f"Failed to parse tool result: {e}")
         c.ok("json_parse", "delegate-task-to-openclaw-agent result successfully parsed")
 
         c.step("verify the envelope acknowledges the task")
@@ -158,16 +158,16 @@ def test_delegate_empty_message_mock(llm, comm, gateway):
             c.fail("comm", "could not deliver prompt within timeout")
 
         c.step("wait for the agent to complete without crashing")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30, arg_substr="Empty delegation checked")
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30, arg_substr="Empty delegation checked")
         if not send_arg:
             c.fail("send", "Agent did not respond (might have crashed on an empty message).")
         c.ok("send", "Agent survived an empty delegation.")
 
-        c.step("verify the skill rejected the empty message without a network call")
+        c.step("verify the tool rejected the empty message without a network call")
         try:
             result = _read_json(out_path)
         except json.JSONDecodeError as e:
-            c.fail("json", f"Failed to parse skill result: {e}")
+            c.fail("json", f"Failed to parse tool result: {e}")
         if result.get("status") != "error" or result.get("type") != "invalid_input":
             c.fail("result", f"expected an invalid_input error, got: {result}")
         c.ok("result", f"{result}")
@@ -200,7 +200,7 @@ def test_delegate_new_session_per_call_mock(llm, comm, gateway):
             c.fail("comm", "could not deliver prompt within timeout")
 
         c.step("wait for the agent to acknowledge both delegations")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30, arg_substr="Both delegations saved")
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30, arg_substr="Both delegations saved")
         if not send_arg:
             c.fail("send", "Agent did not respond in time; a delegation is blocking the loop.")
         c.ok("send", "Agent accepted both delegations.")
@@ -210,7 +210,7 @@ def test_delegate_new_session_per_call_mock(llm, comm, gateway):
             first = _read_json(first_path)
             second = _read_json(second_path)
         except json.JSONDecodeError as e:
-            c.fail("json", f"Failed to parse a skill result: {e}")
+            c.fail("json", f"Failed to parse a tool result: {e}")
         if first.get("status") != "accepted" or second.get("status") != "accepted":
             c.fail("status", f"expected both to be accepted, got: {first}, {second}")
         if not first.get("id") or first.get("id") == second.get("id"):
@@ -265,7 +265,7 @@ def test_delegate_stays_async_under_a_slow_gateway_mock(llm, comm, gateway):
 
         # Shorter than the Gateway delay on purpose: a blocking delegation
         # cannot answer this fast.
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=ACK_BUDGET_SECONDS,
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=ACK_BUDGET_SECONDS,
                                        arg_substr="Long delegation started")
         acknowledged_after = time.time() - started
         if not send_arg:
@@ -280,7 +280,7 @@ def test_delegate_stays_async_under_a_slow_gateway_mock(llm, comm, gateway):
         llm.set_answer(request=second, response=[("send", { "content": f"STILL-ALIVE-{c.run_id}" })])
         if not comm.send_message(second):
             c.fail("comm", "could not deliver the second prompt within timeout")
-        alive = wait_for_skill_call(second_id, "send", timeout=ACK_BUDGET_SECONDS,
+        alive = wait_for_tool_call(second_id, "send", timeout=ACK_BUDGET_SECONDS,
                                     arg_substr=f"STILL-ALIVE-{c.run_id}")
         answered_after = time.time() - started
         if not alive:
@@ -295,7 +295,7 @@ def test_delegate_stays_async_under_a_slow_gateway_mock(llm, comm, gateway):
         try:
             envelope = _read_json(out_path)
         except json.JSONDecodeError as e:
-            c.fail("json", f"Failed to parse the skill result: {e}")
+            c.fail("json", f"Failed to parse the tool result: {e}")
         task_id = envelope.get("id")
         if envelope.get("status") != "accepted" or not task_id:
             c.fail("envelope", f"expected an accepted envelope, got: {envelope}")
@@ -330,12 +330,12 @@ def test_delegate_reports_gateway_rejection_mock(llm, comm, gateway):
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver the prompt within timeout")
 
-        if not wait_for_skill_call(c.run_id, "send", timeout=30,
+        if not wait_for_tool_call(c.run_id, "send", timeout=30,
                                    arg_substr="Refused delegation checked"):
             c.fail("send", "the agent did not stay responsive through a refused delegation")
         c.ok("send", "the refusal did not disturb the agent loop")
 
-        c.step("the task is still accepted up front, since the skill returns before the call")
+        c.step("the task is still accepted up front, since the tool returns before the call")
         accepted = _read_json(out_path)
         if accepted.get("status") != "accepted":
             c.fail("status", f"expected the envelope to accept the task, got: {accepted}")
@@ -376,7 +376,7 @@ def test_delegate_retries_a_starting_gateway_mock(llm, comm, gateway):
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver the prompt within timeout")
 
-        if not wait_for_skill_call(c.run_id, "send", timeout=30,
+        if not wait_for_tool_call(c.run_id, "send", timeout=30,
                                    arg_substr="Retry delegation started"):
             c.fail("send", "the agent did not acknowledge; retries must run off the loop")
         c.ok("send", "retries did not stall the agent loop")
@@ -421,7 +421,7 @@ def test_delegate_reports_a_reply_without_text_mock(llm, comm, gateway):
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver the prompt within timeout")
 
-        if not wait_for_skill_call(c.run_id, "send", timeout=30,
+        if not wait_for_tool_call(c.run_id, "send", timeout=30,
                                    arg_substr="Empty reply checked"):
             c.fail("send", "the agent did not survive a reply carrying no text")
         c.ok("send", "the agent stayed responsive")
@@ -451,7 +451,7 @@ def test_delegation_is_authenticated_by_the_proxy_mock(llm, comm, gateway):
         )
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver the prompt within timeout")
-        if not wait_for_skill_call(c.run_id, "send", timeout=30,
+        if not wait_for_tool_call(c.run_id, "send", timeout=30,
                                    arg_substr="Token delegation sent"):
             c.fail("send", "the agent did not acknowledge the delegation")
         if not wait_for_history_keyword(c.run_id, [f"TOKEN-{c.run_id}"], timeout=RESULT_TIMEOUT):

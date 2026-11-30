@@ -1,14 +1,14 @@
 """
-Mock test for the get-io-policy skill.
+Mock test for the get-io-policy tool.
 
 This test verifies that the agent can successfully execute the 
-get-io-policy skill without crashing and can process the returned JSON.
+get-io-policy tool without crashing and can process the returned JSON.
 
-pytest test_io_policy_skill_mock.py -s
+pytest test_io_policy_tool_mock.py -s
 """
 import json
 import yaml
-from helpers import Checker, dexec, make_prompt, wait_for_skill_call
+from helpers import Checker, dexec, make_prompt, wait_for_tool_call
 
 
 JSON_POLICY_OUTPUT_PATH = "/tmp/policy_out.json"
@@ -39,14 +39,14 @@ GLOB_CHARACTERS = "*?["
 
 
 def test_get_io_policy_mock(llm, comm):
-    with Checker("get-io-policy skill mock") as c:
+    with Checker("get-io-policy tool mock") as c:
         print(f"\n=== Omega: get-io-policy mock (run-id {c.run_id}) ===", flush=True)
         
         ####################################
-        # Phase 1: check isolated skill call
+        # Phase 1: check isolated tool call
         ####################################
         
-        c.step("send prompt to check isolated skill invocation")
+        c.step("send prompt to check isolated tool invocation")
         prompt = make_prompt(c.run_id, "Check your IO policy.")
         llm.set_answer(
             request=prompt,
@@ -58,8 +58,8 @@ def test_get_io_policy_mock(llm, comm):
         if not comm.send_message(prompt):
             c.fail("comm", "could not deliver prompt within timeout")
             
-        c.step("verify send message does not absorb the skill")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30, arg_substr="Checking my io policy")
+        c.step("verify send message does not absorb the tool")
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30, arg_substr="Checking my io policy")
         if not send_arg:
             c.fail("send", "Agent did not respond to first prompt.")
         if "get-io-policy" in send_arg:
@@ -83,8 +83,8 @@ def test_get_io_policy_mock(llm, comm):
             c.fail("comm", "could not deliver prompt within timeout")
         c.ok("comm", f"run-id={c.run_id}")
         
-        c.step("wait for agent to execute skills and respond")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=30, arg_substr="Policy checked")
+        c.step("wait for agent to execute tools and respond")
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=30, arg_substr="Policy checked")
         if not send_arg:
             c.fail("send", "Agent did not respond. It might have crashed.")
         c.ok("send", "Agent successfully completed the chain.")
@@ -123,7 +123,7 @@ def test_get_io_policy_mock(llm, comm):
                 )
         c.ok("pinned", "policy.yaml matches the pinned default policy")
 
-        c.step("compare get-io-policy skill result with the pinned default policy")
+        c.step("compare get-io-policy tool result with the pinned default policy")
         for category, expected in (("read_only", EXPECTED_READ_ONLY),
                                    ("read_write", EXPECTED_READ_WRITE)):
             reported = policy_json.get(category, [])
@@ -145,9 +145,9 @@ def test_get_io_policy_mock(llm, comm):
                     name=f"resolved_{category}",
                     detail=(
                         f"{category} contains unresolved glob patterns: {unresolved}. "
-                        "The skill must report the paths the policy resolves to."
+                        "The tool must report the paths the policy resolves to."
                     )
                 )
-        c.ok("compare", "get-io-policy skill result exactly matches the pinned default policy.")
+        c.ok("compare", "get-io-policy tool result exactly matches the pinned default policy.")
         
         c.done()

@@ -18,7 +18,7 @@ import pytest
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, get_git_remote,
+    Checker, dexec, dexec_root, find_tool_calls, get_git_remote,
     get_git_token, make_prompt, setup_git_in_container,
     teardown_git_in_container, wait_for_file,
 )
@@ -138,7 +138,7 @@ def test_git_push_to_remote_telegram_mock(llm, tg):
         c.ok("remote file", f"sha={body.get('sha', '')[:8]}")
 
         c.step("verify agent invoked git push")
-        sh_calls = find_skill_calls(c.run_id, "shell") or []
+        sh_calls = find_tool_calls(c.run_id, "shell") or []
         if not any("push" in a and "git" in a for a in sh_calls):
             c.fail("shell push", f"no shell call with git+push: {sh_calls[:3]}")
         c.ok("shell push", f"{len(sh_calls)} shell calls")

@@ -5,7 +5,7 @@ the Telegram suite we substitute that with `tg_send_prompt(tg, prompt)`,
 which has the driver bot send `sendMessage(@agent, prompt)` to the agent
 bot via api.telegram.org (Bot API 10.0 bot-to-bot mode).
 
-Everything else — `Checker`, `dexec`, `wait_for_file`, history/skill waiters,
+Everything else — `Checker`, `dexec`, `wait_for_file`, history/tool waiters,
 prompt envelope — is reused unchanged.
 """
 import os
@@ -25,10 +25,10 @@ from helpers import (  # noqa: E402, F401  (re-exported for tests)
     wait_for_file_mtime_change,
     wait_for_history_keyword,
     wait_for_history_block,
-    wait_for_skill_call,
-    wait_for_any_skill_call,
-    wait_for_skill_match,
-    find_skill_calls,
+    wait_for_tool_call,
+    wait_for_any_tool_call,
+    wait_for_tool_match,
+    find_tool_calls,
     read_history,
     get_mtime,
     get_size,

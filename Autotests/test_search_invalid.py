@@ -5,12 +5,12 @@ Run:
     pytest test_search_invalid.py -s
 """
 from helpers import (
-    Checker, find_skill_calls, make_prompt, send_prompt,
-    wait_for_any_skill_call, wait_for_skill_call, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, send_prompt,
+    wait_for_any_tool_call, wait_for_tool_call, wait_for_tool_match,
 )
 
 GIBBERISH = "dfghjkgkfjghj"
-SEARCH_SKILLS = ("websearch",)
+SEARCH_TOOLS = ("websearch",)
 
 
 def test_search_invalid():
@@ -28,13 +28,13 @@ def test_search_invalid():
         c.ok("irc", f"run-id={c.run_id}")
 
         c.step(f"verify agent invoked search with '{GIBBERISH}'")
-        skill, arg = wait_for_any_skill_call(
-            c.run_id, SEARCH_SKILLS, timeout=60, arg_substr=GIBBERISH,
+        tool, arg = wait_for_any_tool_call(
+            c.run_id, SEARCH_TOOLS, timeout=60, arg_substr=GIBBERISH,
         )
         if arg is None:
-            seen = {s: find_skill_calls(c.run_id, s) or [] for s in SEARCH_SKILLS}
+            seen = {s: find_tool_calls(c.run_id, s) or [] for s in SEARCH_TOOLS}
             c.fail("search invoked", f"no search with gibberish arg. Got: {seen}")
-        c.ok(f"{skill} invoked", f"arg={arg!r}")
+        c.ok(f"{tool} invoked", f"arg={arg!r}")
 
         c.step("verify (send ...) message indicates no results / unknown term")
         # Agent typically emits a preliminary "will search..." reply first and
@@ -56,11 +56,11 @@ def test_search_invalid():
             low = s.lower()
             return any(p in low for p in no_result_phrases)
 
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             c.run_id, "send", has_negation, timeout=60,
         )
         if send_arg is None:
-            all_sends = find_skill_calls(c.run_id, "send") or []
+            all_sends = find_tool_calls(c.run_id, "send") or []
             c.fail(
                 "no-results reply",
                 f"no 'not found' phrase in any send. Got {len(all_sends)} "

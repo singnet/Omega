@@ -10,19 +10,19 @@ Pass criteria: a (query ...) call appears in the recall turn AND the agent
 sends back a reply that mentions the planted keyword.
 
 Run:
-    pytest test_skill_query.py -s
+    pytest test_tool_query.py -s
 """
 import time
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, send_prompt,
-    wait_for_skill_call, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, send_prompt,
+    wait_for_tool_call, wait_for_tool_match,
 )
 
 
-def test_skill_query():
-    with Checker("query skill recall") as c:
-        print(f"\n=== Omega: query skill (run-id {c.run_id}) ===", flush=True)
+def test_tool_query():
+    with Checker("query tool recall") as c:
+        print(f"\n=== Omega: query tool (run-id {c.run_id}) ===", flush=True)
 
         secret_color = f"azure-{c.run_id}"
         c.add_cleanup_marker(secret_color)
@@ -32,7 +32,7 @@ def test_skill_query():
         c.step("seed: ask agent to remember a unique color")
         seed_prompt = make_prompt(
             seed_id,
-            f"Please use your `remember` skill to store this exact fact "
+            f"Please use your `remember` tool to store this exact fact "
             f"verbatim: 'My favorite color is {secret_color}.' Acknowledge "
             f"with one short send.",
         )
@@ -43,11 +43,11 @@ def test_skill_query():
         c.step("seed: verify (remember ...) carries the secret color")
         def has_color(arg):
             return secret_color.lower() in arg.lower()
-        remember_arg = wait_for_skill_match(
+        remember_arg = wait_for_tool_match(
             seed_id, "remember", has_color, timeout=60,
         )
         if remember_arg is None:
-            calls = find_skill_calls(seed_id, "remember") or []
+            calls = find_tool_calls(seed_id, "remember") or []
             c.fail(
                 "remember planted",
                 f"no (remember ...) carrying {secret_color!r}. "
@@ -62,10 +62,10 @@ def test_skill_query():
         # ---------- recall turn ----------
         recall_id = c.run_id + 1
         c.add_cleanup_marker(str(recall_id))
-        c.step("recall: ask agent to look up the color via query skill")
+        c.step("recall: ask agent to look up the color via query tool")
         recall_prompt = make_prompt(
             recall_id,
-            "Earlier I told you my favorite color. Use your `query` skill "
+            "Earlier I told you my favorite color. Use your `query` tool "
             "(short phrase, embedding lookup) to recall it from long-term "
             "memory and tell me the exact color name.",
         )
@@ -74,7 +74,7 @@ def test_skill_query():
         c.ok("irc-recall", f"run-id={recall_id}")
 
         c.step("verify agent invoked (query ...)")
-        q_arg = wait_for_skill_call(recall_id, "query", timeout=60)
+        q_arg = wait_for_tool_call(recall_id, "query", timeout=60)
         if q_arg is None:
             c.fail("query invoked", "no (query ...) call within 240s")
         c.ok("query invoked", f"arg={q_arg[:80]!r}")
@@ -100,11 +100,11 @@ def test_skill_query():
                 return True
             return False
 
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             recall_id, "send", is_recall_reply, timeout=60,
         )
         if send_arg is None:
-            sends = find_skill_calls(recall_id, "send") or []
+            sends = find_tool_calls(recall_id, "send") or []
             c.fail(
                 "send mentions color",
                 f"no send mentions {bare!r} in a recall context. "

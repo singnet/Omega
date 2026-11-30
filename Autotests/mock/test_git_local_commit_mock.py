@@ -13,7 +13,7 @@ import time
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt, send_prompt,
+    Checker, dexec, dexec_root, find_tool_calls, make_prompt, send_prompt,
     setup_git_in_container, teardown_git_in_container, wait_for_file,
 )
 
@@ -100,7 +100,7 @@ def test_git_local_commit_mock(llm, comm):
         c.ok("tracked file", COMMIT_FILE)
 
         c.step("verify agent invoked shell with git commands")
-        sh_calls = find_skill_calls(c.run_id, "shell") or []
+        sh_calls = find_tool_calls(c.run_id, "shell") or []
         git_calls = [a for a in sh_calls if "git " in a or a.strip().startswith("git")]
         if not git_calls:
             c.fail("shell git", "no shell call mentioned 'git'")

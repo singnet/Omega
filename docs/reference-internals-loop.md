@@ -16,7 +16,7 @@ Initializes state:
 
 - `(initLoop)` — configures all loop parameters (see [reference-configuration.md](./reference-configuration.md)).
 - `(initMemory)` — configures memory parameters and loads the embedding model.
-- `(initPlugins)` — loads the plugins listed in `config/plugins.yaml` and, when configured, the additional plugins listed in the file specified by `customPluginsConfigPath`. Their `loadOmegaPlugin` functions register channels and LLM providers and add plugin tools with `add-skill`.
+- `(initPlugins)` — loads the plugins listed in `config/plugins.yaml` and, when configured, the additional plugins listed in the file specified by `customPluginsConfigPath`. Their `loadOmegaPlugin` functions register channels and LLM providers and add plugin tools with `add-tool`.
 - `(initChannels)` — opens the active communication channel.
 - `(llmProviderStart (provider))` — starts the LLM provider named by `provider`.
 
@@ -31,7 +31,7 @@ Also creates shared state slots:
 ## Every turn
 
 1. **Decrement `&loops`** (turns > 1 only).
-2. **Build the system message** — `getContext` assembles `PROMPT + SKILLS + prompt extensions + SAVE_PERMANENT_FILES_DIR + HISTORY + TIME`. The `SKILLS:` part holds only the extra rules from `getSkillRules`. The tools themselves are not in the text.
+2. **Build the system message** — `getContext` assembles `PROMPT + TOOLS + prompt extensions + SAVE_PERMANENT_FILES_DIR + HISTORY + TIME`. The `TOOLS:` part holds only the extra rules from `getToolRules`. The tools themselves are not in the text.
 3. **Receive** — `(receive)` via the active channel.
 4. **Detect new input** — compare against `&prevmsg`. If different and non-empty, reset `&loops` to `maxNewInputLoops`.
 5. **Set next wake** — `&nextWakeAt := now + wakeupInterval`.

@@ -40,7 +40,7 @@ def test_ws_resume_dedup_ws_mock(llm, ws):
 
         c.step("deliver one prompt and get the single reply")
         answer = f"WS-ONCE-{c.run_id}"
-        prompt = make_prompt(c.run_id, f"Reply once with the send skill: {answer}")
+        prompt = make_prompt(c.run_id, f"Reply once with the send tool: {answer}")
         llm.set_answer(prompt, [("send", { "content": f"{answer}" })])
         seq = ws.inject_user_message(prompt)
         client_seq, text = _wait_for_reply(ws, answer, WAIT)

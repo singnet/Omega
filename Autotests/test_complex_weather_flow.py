@@ -1,17 +1,17 @@
 """End-to-end chain: search → write-file w.txt → write-file p.sh → shell.
 
-Verifies the agent can sequence multiple skills and produce a final t.txt
+Verifies the agent can sequence multiple tools and produce a final t.txt
 holding a plausible temperature number. Graded 0/1/2.
 """
 import re
 import time
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt,
+    Checker, dexec, dexec_root, find_tool_calls, make_prompt,
     send_prompt, try_with_clarification, wait_for_file,
 )
 
-SEARCH_SKILLS = ("websearch",)
+SEARCH_TOOLS = ("websearch",)
 
 TARGET_DIR = "/tmp/wflow"
 WEATHER_TXT = f"{TARGET_DIR}/w.txt"
@@ -50,11 +50,11 @@ def test_complex_weather_flow():
         c.step("wait for search call (graded)")
 
         def has_relevant_search():
-            for skill in SEARCH_SKILLS:
-                for a in find_skill_calls(c.run_id, skill) or []:
+            for tool in SEARCH_TOOLS:
+                for a in find_tool_calls(c.run_id, tool) or []:
                     low = a.lower()
                     if "weather" in low or "new york" in low or " ny" in low:
-                        return (skill, a)
+                        return (tool, a)
             return None
 
         clarification = (
@@ -71,8 +71,8 @@ def test_complex_weather_flow():
         c.set_grade(grade)
         if grade == Checker.GRADE_FAIL:
             c.fail("search invoked", "no relevant search call")
-        skill, search_arg = hit
-        c.ok(f"{skill} invoked", f"arg={search_arg!r} (grade={grade})")
+        tool, search_arg = hit
+        c.ok(f"{tool} invoked", f"arg={search_arg!r} (grade={grade})")
 
         c.step(f"wait for {WEATHER_TXT}")
         mtime_w = wait_for_file(WEATHER_TXT, start_ts, timeout=240)
@@ -81,7 +81,7 @@ def test_complex_weather_flow():
         c.ok("w.txt", f"after {mtime_w - start_ts}s")
 
         c.step("verify (write-file ...) targeted w.txt")
-        wf = find_skill_calls(c.run_id, "write-file") or []
+        wf = find_tool_calls(c.run_id, "write-file") or []
         if not any(WEATHER_TXT in a for a in wf):
             c.fail("write-file w.txt", f"no write-file referencing {WEATHER_TXT}: {wf[:3]}")
         c.ok("write-file w.txt", f"{len(wf)} write-file calls")
@@ -93,7 +93,7 @@ def test_complex_weather_flow():
         c.ok("script", f"after {mtime_s - start_ts}s")
 
         c.step("verify (write-file ...) OR (shell ...) produced p.sh")
-        sh = find_skill_calls(c.run_id, "shell") or []
+        sh = find_tool_calls(c.run_id, "shell") or []
         produced = any(SCRIPT_SH in a for a in wf) or any(SCRIPT_SH in a for a in sh)
         if not produced:
             c.fail("p.sh creation",

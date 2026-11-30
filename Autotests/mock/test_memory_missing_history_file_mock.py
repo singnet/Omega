@@ -11,7 +11,7 @@ Run:
     pytest test_memory_missing_history_file_mock.py -s
 """
 from helpers import (
-    Checker, dexec_root, make_prompt, wait_for_skill_call, HISTORY_FILE
+    Checker, dexec_root, make_prompt, wait_for_tool_call, HISTORY_FILE
 )
 
 HISTORY_BAK = "/tmp/history.metta.bak"
@@ -37,7 +37,7 @@ def test_history_recreation_mock(llm, comm):
             c.ok("comm", f"run-id={c.run_id}")
 
             c.step("Wait for agent to process message without crashing")
-            send_arg = wait_for_skill_call(c.run_id, "send", timeout=30)
+            send_arg = wait_for_tool_call(c.run_id, "send", timeout=30)
             if send_arg is None:
                 c.fail("send", "Agent did not respond (might have crashed on read/write)")
             c.ok("send", f"Response received: {send_arg[:30]}...")

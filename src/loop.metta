@@ -30,7 +30,7 @@
           ()))
 
 (= (getContext)
-   (string-safe (py-str ("PROMPT: " (getPrompt (provider)) " SKILLS: " (getSkillRules)
+   (string-safe (py-str ("PROMPT: " (getPrompt (provider)) " TOOLS: " (getToolRules)
                          (newline) (getPromptExtensions) (newline)
                          " SAVE_PERMANENT_FILES_DIR: " (memoryDirectory)
                          " HISTORY: " (getHistory) 
@@ -62,7 +62,7 @@
       ($else False))))
 
 (= (collectTools)
-   (py-call (providers.getTools (getSkills))))
+   (py-call (providers.getTools (getRegisteredTools))))
 
 (= (messagesGet)
    (get-state &messages_all))

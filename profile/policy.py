@@ -32,7 +32,7 @@ def get_allowed_policy_paths(path) -> str:
     """
     Retrieves and serializes the allowed filesystem paths from the security policy.
 
-    This function is exposed to the agent as a skill (`get-io-policy`). It reads the 
+    This function is exposed to the agent as a tool (`get-io-policy`). It reads the
     Landlock security policy configuration and returns the permitted base paths 
     for read-only and read-write operations in JSON format. This allows the LLM 
     to proactively check path permissions before attempting File I/O operations.

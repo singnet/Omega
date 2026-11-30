@@ -14,10 +14,10 @@
          (log INFO "workflow-plugin" (strings-concat ("Creating working directory: " (pluginWorkflowMemoryDir))))
          (if (py-call (fileio.prepare_workflow_directory (memoryDirectory) (pluginWorkflowMemoryDir)))
            (progn
-             (log INFO "workflow-plugin" "Adding plugin's skills")
-             (add-skill workflow-load-instructions "Load an existing workflow instructions into the active context" (workflow_name))
-             (add-skill workflow-unload-instructions "Unload active workflow from the active context" ())
-             (add-skill workflow-refresh-list "Re-read available workflows from disk; use when a workflow was added or is missing from the list" ())
+             (log INFO "workflow-plugin" "Adding plugin's tools")
+             (add-tool workflow-load-instructions "Load an existing workflow instructions into the active context" (workflow_name))
+             (add-tool workflow-unload-instructions "Unload active workflow from the active context" ())
+             (add-tool workflow-refresh-list "Re-read available workflows from disk; use when a workflow was added or is missing from the list" ())
              (workflow-refresh-list)
              ())
            (Error (_loadOmegaPlugin) "Workflow working directory is unavailable. Set pluginWorkflowMemoryDir to a directory beneath memoryDirectory without symbolic links."))))))
@@ -49,7 +49,8 @@
    (let $entry (if (== (get-metatype $name) Symbol) (swrite $name) $name)
      (if (is-alpha-member $entry (directory-dirs $base))
        (not (or (workflow-symlink (joinPath ($base $entry "SKILL.md")))
-                (workflow-symlink (joinPath ($base $entry "skill.metta")))))
+                (or (workflow-symlink (joinPath ($base $entry "tools.metta")))
+                    (workflow-symlink (joinPath ($base $entry "skill.metta"))))))
        False)))
 
 (= (workflow-load-instructions $name)
@@ -66,7 +67,7 @@
                  (progn
                    (log INFO "workflow-plugin" (strings-concat ("Loading workflow instructions for: " $name)))
                    (add-prompt-extension workflow_active_instructions (active-instructions $content))
-                   (add-workflow-skills $name)
+                   (add-workflow-tools $name)
                    (change-state! &workflow_active_name $name)
                    (send (strings-concat ("Loaded workflow: " $name
                                           ". Instructions active in context until completion.")))))))))
@@ -78,7 +79,7 @@
        (Error (quote (workflow-unload-instructions)) "No active workflow is loaded")
        (progn
           (remove-prompt-extension workflow_active_instructions)
-          (unload-workflow-skills)
+          (unload-workflow-tools)
           (change-state! &workflow_active_name "")
           (send (strings-concat ("Unloaded workflow: " $name)))
           ))))
@@ -89,20 +90,28 @@
             " AND YOU CALL (workflow-unload-instructions) OR THE WORKFLOW CALLS ITS COMPLETION FUNCTION."
             " EXECUTE ONLY COMMANDS YOU DEEM SAFE; OTHERWISE SKIP OR ASK THE USER.")))
 
-; to load skills descriptions which are defined only for current workflow
-(= (add-workflow-skills $name)
-   (let $path (joinPath ((instructionsDir) $name "skill"))
-            (progn
-              (import! &workflow_skills $path)
-              (collapse (match &workflow_skills (skill $func $desc $args) (add-skill $func $desc $args)))
-              (strings-concat ("Workflow skills loaded: " $name))
-              )))
+(= (add-workflow-tools $name)
+   (let $dir (joinPath ((instructionsDir) $name))
+     (if (exists-file (joinPath ($dir "tools.metta")))
+       (import-workflow-tools &workflow_tools tool (joinPath ($dir "tools")))
+       (if (exists-file (joinPath ($dir "skill.metta")))
+         (import-workflow-tools &workflow_skills skill (joinPath ($dir "skill")))
+         ()))))
 
-; to load skills descriptions
-(= (unload-workflow-skills)
+(= (import-workflow-tools $space $tag $path)
    (progn
-     (match &workflow_skills (skill $func $desc $args) (remove-skill $func))
-     (remove-all-atoms &workflow_skills)))
+     (import! $space $path)
+     (collapse (match $space ($tag $func $desc $args) (add-tool $func $desc $args)))))
+
+(= (unload-workflow-tools)
+   (progn
+     (clear-workflow-tools &workflow_tools tool)
+     (clear-workflow-tools &workflow_skills skill)))
+
+(= (clear-workflow-tools $space $tag)
+   (progn
+     (collapse (match $space ($tag $func $desc $args) (remove-tool $func)))
+     (remove-all-atoms $space)))
 
 (= (workflow-change-active-instructions $content)
    (progn

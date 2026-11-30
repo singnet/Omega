@@ -3,11 +3,11 @@ Mock variant of test_complex_weather_flow.
 
 The live test exercises the agent's ability to chain search → write-file
 → write-file → shell. Under the mock we cannot meaningfully exercise
-search (the mock controls only the LLM dispatch; the search skill still
+search (the mock controls only the LLM dispatch; the search tool still
 hits the network). Instead the mocked response provides the forecast
 text directly, so the chain reduces to a deterministic
 write-file → write-file → shell pipeline. The chain still validates
-that the agent can sequence multiple skills and that the resulting
+that the agent can sequence multiple tools and that the resulting
 artefacts are consistent.
 
 Run:
@@ -18,7 +18,7 @@ import time
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt,
+    Checker, dexec, dexec_root, find_tool_calls, make_prompt,
     wait_for_file,
 )
 from tg_helpers import tg_send_prompt
@@ -75,7 +75,7 @@ def test_complex_weather_flow_telegram_mock(llm, tg):
         c.ok("w.txt", f"after {mtime_w - start_ts}s")
 
         c.step("verify (write-file ...) targeted w.txt")
-        wf = find_skill_calls(c.run_id, "write-file") or []
+        wf = find_tool_calls(c.run_id, "write-file") or []
         if not any(WEATHER_TXT in a for a in wf):
             c.fail("write-file w.txt", f"no write-file referencing {WEATHER_TXT}: {wf[:3]}")
         c.ok("write-file w.txt", f"{len(wf)} write-file calls")
@@ -106,7 +106,7 @@ def test_complex_weather_flow_telegram_mock(llm, tg):
         c.ok("t.txt", f"after {mtime_t - start_ts}s")
 
         c.step("verify (shell ...) was invoked to run p.sh")
-        sh = find_skill_calls(c.run_id, "shell") or []
+        sh = find_tool_calls(c.run_id, "shell") or []
         if not any("p.sh" in a for a in sh):
             c.fail("shell invoked", f"no shell call referencing p.sh: {sh[:3]}")
         c.ok("shell invoked", f"{len(sh)} shell calls")

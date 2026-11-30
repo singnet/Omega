@@ -11,24 +11,24 @@
 
 A tool is three things:
 
-1. **A registration** that tells the LLM the tool exists: a line `!(add-skill <name> "<description>" (<argument> ...))`. The description goes into the `description` field of the tool schema sent with every request, and each element of the argument tuple becomes a string parameter of that schema. The name must match the MeTTa function that runs the tool. A tool without arguments takes `()`. Built-in tools are registered in `src/skills.metta` by the `!(add-skill ...)` lines under `Embedded skills`.
+1. **A registration** that tells the LLM the tool exists: a line `!(add-tool <name> "<description>" (<argument> ...))`. The description goes into the `description` field of the tool schema sent with every request, and each element of the argument tuple becomes a string parameter of that schema. The name must match the MeTTa function that runs the tool. A tool without arguments takes `()`. Built-in tools are registered in `src/tools.metta` by the `!(add-tool ...)` lines under `Embedded tools`.
 2. **A MeTTa definition** of how the tool executes. Pure-MeTTa tools are written directly; tools that need system access delegate to Python or Prolog.
 3. **Optional Python/Prolog glue** imported through `py-call` or `translatePredicate`.
 
 No other file needs an edit. The loop collects the registered tools before each request, so a new tool is visible to the LLM from the next iteration, and a call to a name that is not registered is rejected with `Unknown tool`.
 
-A MeTTa plugin registers a tool the same way from its `loadOmegaPlugin`, without editing `src/skills.metta` (see [reference-plugin-api.md](./reference-plugin-api.md#other-agent-related-apis)). The [OpenClaw plugin](/plugins/openclaw/openclaw.metta) calls `add-skill` for `delegate-task-to-openclaw-agent` and defines the function in the same file, and the [workflow plugin](/plugins/workflow/workflow.metta) registers `workflow-load-instructions`, `workflow-unload-instructions` and `workflow-refresh-list` the same way.
+A MeTTa plugin registers a tool the same way from its `loadOmegaPlugin`, without editing `src/tools.metta` (see [reference-plugin-api.md](./reference-plugin-api.md#other-agent-related-apis)). The [OpenClaw plugin](/plugins/openclaw/openclaw.metta) calls `add-tool` for `delegate-task-to-openclaw-agent` and defines the function in the same file, and the [workflow plugin](/plugins/workflow/workflow.metta) registers `workflow-load-instructions`, `workflow-unload-instructions` and `workflow-refresh-list` the same way.
 
 ## Example: a `word-count` tool
 
 We'll add `word-count`, which returns the number of space-separated words in its argument.
 
-### Step 1 — Register it with `add-skill`
+### Step 1 — Register it with `add-tool`
 
-Open `src/skills.metta` and add this line after the last `!(add-skill ...)` line (the `metta` tool), before the `; TODO` comment:
+Open `src/tools.metta` and add this line after the last `!(add-tool ...)` line (the `metta` tool), before the `; TODO` comment:
 
 ```metta
-!(add-skill word-count "Count space-separated words in a string." (text))
+!(add-tool word-count "Count space-separated words in a string." (text))
 ```
 
 The description becomes the `description` of the tool in the request. The tuple `(text)` gives the tool one string parameter named `text`, so the LLM passes the words to count as `text`.
@@ -52,7 +52,7 @@ The same tool as a plugin needs a MeTTa file `plugins/wordcount/wordcount.metta`
 
 ```metta
 (= (loadOmegaPlugin)
-   (add-skill word-count "Count space-separated words in a string." (text)))
+   (add-tool word-count "Count space-separated words in a string." (text)))
 
 (= (word-count $text)
    (progn (translatePredicate (split_string $text " " "" $parts))
@@ -69,7 +69,7 @@ Add the following entry to the YAML file specified by `customPluginsConfigPath`
   location: "{REPO}/plugins/wordcount"
 ```
 
-Use one of the two ways, not both: a second `add-skill` with the same name replaces the first.
+Use one of the two ways, not both: a second `add-tool` with the same name replaces the first.
 
 ### Step 4 — Test
 

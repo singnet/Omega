@@ -1,42 +1,42 @@
 """
-Test: agent invokes the (metta ...) skill on explicit request.
+Test: agent invokes the (metta ...) tool on explicit request.
 
-The metta skill executes a MeTTa s-expression inside the agent. We ask the
+The metta tool executes a MeTTa s-expression inside the agent. We ask the
 agent to evaluate a tiny self-chosen MeTTa expression and report the result;
 we accept any (metta ...) call and a follow-up (send ...) that references
 the result. Agent can pick whichever expression it wants — the goal is to
-exercise the skill, not to grade MeTTa semantics.
+exercise the tool, not to grade MeTTa semantics.
 
 Run:
-    pytest test_skill_metta.py -s
+    pytest test_tool_metta.py -s
 """
 import re
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, send_prompt,
-    wait_for_skill_call, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, send_prompt,
+    wait_for_tool_call, wait_for_tool_match,
 )
 
 
-# Phrases that indicate the metta skill failed instead of returning a real
+# Phrases that indicate the metta tool failed instead of returning a real
 # evaluation result. If any of these are in the agent's send, the test
 # should not pass.
 ERROR_MARKERS = (
-    "metta failed", "metta-failed", "skill failed",
+    "metta failed", "metta-failed", "tool failed",
     "metta error", "evaluation failed", "evaluation error",
     "error:", "failed:", "delivery failed", "delivery error",
 )
 
 
-def test_skill_metta():
-    with Checker("metta skill invocation") as c:
-        print(f"\n=== Omega: metta skill (run-id {c.run_id}) ===", flush=True)
+def test_tool_metta():
+    with Checker("metta tool invocation") as c:
+        print(f"\n=== Omega: metta tool (run-id {c.run_id}) ===", flush=True)
 
-        c.step("send prompt asking agent to use metta skill")
+        c.step("send prompt asking agent to use metta tool")
         prompt = make_prompt(
             c.run_id,
-            "Please demonstrate your `metta` skill: pick any short MeTTa "
-            "expression you like, evaluate it via the metta skill, and tell "
+            "Please demonstrate your `metta` tool: pick any short MeTTa "
+            "expression you like, evaluate it via the metta tool, and tell "
             "me what it returned. One short reply is enough.",
         )
         if not send_prompt(prompt):
@@ -44,7 +44,7 @@ def test_skill_metta():
         c.ok("irc", f"run-id={c.run_id}")
 
         c.step("verify agent invoked (metta ...)")
-        metta_arg = wait_for_skill_call(c.run_id, "metta", timeout=60)
+        metta_arg = wait_for_tool_call(c.run_id, "metta", timeout=60)
         if metta_arg is None:
             c.fail("metta invoked", "no (metta ...) call within 240s")
         c.ok("metta invoked", f"arg={metta_arg[:80]!r}")
@@ -68,11 +68,11 @@ def test_skill_metta():
             )
             has_value = bool(re.search(r"\d", s)) or "()" in s or "true" in low or "false" in low
             return mentions_metta and has_value
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             c.run_id, "send", has_metta_result, timeout=120,
         )
         if send_arg is None:
-            sends = find_skill_calls(c.run_id, "send") or []
+            sends = find_tool_calls(c.run_id, "send") or []
             last = sends[-1] if sends else "<none>"
             c.fail(
                 "send result",

@@ -255,15 +255,15 @@ entry in `history.metta`.
 - Checks: an s-exp record referencing `REQ-<run_id>` appears in history; the agent issued
   `(send ...)`; file mtime and size grew.
 
-**15. test_skill_metta_telegram_mock.py**
+**15. test_tool_metta_telegram_mock.py**
 
 Asks the agent to evaluate a short MeTTa expression and report the result.
 
-- Mock answer: `(metta "(+ 2 2)") (send "The metta skill evaluated (+ 2 2) and returned 4.")`.
+- Mock answer: `(metta "(+ 2 2)") (send "The metta tool evaluated (+ 2 2) and returned 4.")`.
 - Checks: `(metta ...)` was invoked; the agent then issued a `(send ...)`. Semantic correctness of
   the MeTTa expression is not checked, the goal is to exercise the tool.
 
-**16. test_skill_pin_telegram_mock.py**
+**16. test_tool_pin_telegram_mock.py**
 
 Gives a multi-step task ("restarting servers alpha, beta, gamma, just finished alpha") and expects
 the agent to track progress with `pin`.
@@ -330,7 +330,7 @@ asks to recall when this happened.
   Checks (turn 2): `(query ...)` or `(episodes ...)` was invoked; the reply contains at least one
   of `dog` / `tooth` / `lost`; the reply contains the captured seed date in YYYY-MM-DD format.
 
-**22. test_skill_query_telegram_mock.py**
+**22. test_tool_query_telegram_mock.py**
 
 Two-turn flow: plant a unique color (`azure-<run_id>`) via `remember`, wait for embeddings to
 settle, then ask the agent to recall it via `query` (embedding lookup, not timestamp lookup).
@@ -341,7 +341,7 @@ settle, then ask the agent to recall it via `query` (embedding lookup, not times
 - Checks (turn 1): `(remember ...)` carried the secret color. Checks (turn 2): `(query ...)` was
   invoked; the reply mentions the secret color verbatim.
 
-**23. test_skill_episodes_telegram_mock.py**
+**23. test_tool_episodes_telegram_mock.py**
 
 Two-turn flow: send a message tagged with a unique keyword (no `remember`), capture the timestamp,
 then ask the agent to use `episodes` (timestamp lookup, not `query`) to recall what was discussed

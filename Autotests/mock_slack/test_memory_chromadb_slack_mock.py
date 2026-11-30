@@ -2,7 +2,7 @@
 Mock variant of test_memory_chromadb.
 
 The mocked LLM response invokes (remember "...") with the unique
-CI marker. The remember skill itself runs for real: it embeds the
+CI marker. The remember tool itself runs for real: it embeds the
 content via the local sentence-transformers model and writes to
 ChromaDB. The mock only removes the LLM nondeterminism.
 
@@ -14,8 +14,8 @@ import time
 
 
 from helpers import (
-    CHROMA_SQLITE, CONTAINER, Checker, find_skill_calls,
-    make_prompt, wait_for_skill_call,
+    CHROMA_SQLITE, CONTAINER, Checker, find_tool_calls,
+    make_prompt, wait_for_tool_call,
 )
 from slack_helpers import sl_send_prompt
 
@@ -55,7 +55,7 @@ def test_memory_chromadb_slack_mock(llm, sl):
         c.add_cleanup_marker(marker)
         prompt = make_prompt(
             c.run_id,
-            f"Please remember this exact fact using the remember skill: "
+            f"Please remember this exact fact using the remember tool: "
             f"'Unique smoke marker {marker} was emitted by CI.'",
         )
         llm.set_answer(
@@ -66,11 +66,11 @@ def test_memory_chromadb_slack_mock(llm, sl):
         c.ok("slack", f"run-id={c.run_id}")
 
         c.step("verify agent invoked (remember ...) with our marker")
-        arg = wait_for_skill_call(
+        arg = wait_for_tool_call(
             c.run_id, "remember", timeout=30, arg_substr=marker,
         )
         if arg is None:
-            all_calls = find_skill_calls(c.run_id, "remember") or []
+            all_calls = find_tool_calls(c.run_id, "remember") or []
             c.fail(
                 "remember invoked",
                 f"no (remember ...) with marker {marker}. Got: "

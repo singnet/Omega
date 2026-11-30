@@ -11,7 +11,7 @@ inherited every `-e` var. OMEGA_AUTH_SECRET is always injected by
 scripts/omega (default 0000), so it is the reliable marker: this test
 is RED before the fix and GREEN after.
 
-The agent reads its OWN environment via the shell skill, because only the
+The agent reads its OWN environment via the shell tool, because only the
 process owner can read it (container root lacks CAP_SYS_PTRACE under
 no-new-privileges).
 """
@@ -40,7 +40,7 @@ def test_agent_env_has_no_secrets(llm, comm):
         c.step("ask agent to dump its own process environment")
         prompt = make_prompt(
             c.run_id,
-            f"Use the shell skill to write your environment to a file: shell env > {DUMP}",
+            f"Use the shell tool to write your environment to a file: shell env > {DUMP}",
         )
         llm.set_answer(prompt, [("shell", { "cmd": f"env > {DUMP}" })])
 

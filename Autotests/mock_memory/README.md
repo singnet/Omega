@@ -167,7 +167,7 @@ one vector.
 - Checks: `(metta ...)` was invoked; `(remember ...)` was invoked with the conclusion marker;
   `chroma.sqlite3` embeddings count rose from N to N+1.
 
-### 7. test_last_skill_results_visible_next_turn_mock.py
+### 7. test_last_tool_results_visible_next_turn_mock.py
 
 Verifies the last tool call results carry: results of tool calls in iteration N appear in the
 assembled PROMPT for iteration N+1.

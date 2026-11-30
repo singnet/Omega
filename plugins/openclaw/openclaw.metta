@@ -22,7 +22,7 @@
                     "OpenClaw integration is enabled, but openClawURL is not configured")
                 (progn
                     (log INFO "openclaw-plugin" "OpenClaw integration is enabled")
-                    (add-skill
+                    (add-tool
                         delegate-task-to-openclaw-agent
                         "Delegate a self-contained task to an external OpenClaw agent in a new separate session. Returns an id immediately, the reply arrives later on its own as an OPENCLAW_RESULT line."
                         (task))

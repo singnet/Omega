@@ -1,6 +1,6 @@
 """In-process unit tests for src/fileio.py (verified file deletes).
 
-The delete-file skill returns a result string built from a read-back of the
+The delete-file tool returns a result string built from a read-back of the
 filesystem after the operation (does the path still exist?) -- ground truth
 the agent relays instead of a static success atom it could confabulate
 around. Failures return explicit DELETE-FAILED strings instead of raising,

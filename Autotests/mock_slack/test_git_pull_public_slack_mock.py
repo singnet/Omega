@@ -12,7 +12,7 @@ import time
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, get_git_remote,
+    Checker, dexec, dexec_root, find_tool_calls, get_git_remote,
     make_prompt, )
 from slack_helpers import sl_send_prompt
 
@@ -108,7 +108,7 @@ def test_git_pull_public_slack_mock(llm, sl):
         c.ok("origin", actual)
 
         c.step("verify agent invoked shell with git clone")
-        sh_calls = find_skill_calls(c.run_id, "shell") or []
+        sh_calls = find_tool_calls(c.run_id, "shell") or []
         if not any("git" in a and "clone" in a for a in sh_calls):
             c.fail("shell clone", f"no shell call combined 'git' and 'clone': {sh_calls[:3]}")
         c.ok("shell clone", f"{len(sh_calls)} shell calls")

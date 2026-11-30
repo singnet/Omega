@@ -1,1 +1,1 @@
-../../../../plugins/workflow/instructions/test-workflow/skill.metta
+../../../../plugins/workflow/instructions/test-workflow/tools.metta

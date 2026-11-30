@@ -10,8 +10,8 @@ import re
 import time
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, read_history, send_prompt,
-    try_with_clarification, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, read_history, send_prompt,
+    try_with_clarification, wait_for_tool_match,
 )
 
 
@@ -108,11 +108,11 @@ def test_memory_episode():
             low = s.lower()
             return "tooth" in low or "barney" in low
 
-        remember_arg = wait_for_skill_match(
+        remember_arg = wait_for_tool_match(
             fact_marker, "remember", is_barney_memory, timeout=180,
         )
         if remember_arg is None:
-            calls = find_skill_calls(fact_marker, "remember") or []
+            calls = find_tool_calls(fact_marker, "remember") or []
             c.fail(
                 "remember invoked",
                 f"no (remember ...) with 'tooth' or 'Barney'. "
@@ -138,7 +138,7 @@ def test_memory_episode():
         prompt2 = make_prompt(
             recall_marker,
             "I told you earlier that my dog Barney lost his first baby "
-            "tooth. Use your query or episodes skill to look that up in "
+            "tooth. Use your query or episodes tool to look that up in "
             "your notes, then reply with ONE short send that contains "
             "both the date and the words dog and tooth.",
         )
@@ -159,7 +159,7 @@ def test_memory_episode():
             )
 
         def ready_check():
-            sends = find_skill_calls(recall_marker, "send") or []
+            sends = find_tool_calls(recall_marker, "send") or []
             for s in sends:
                 if is_recall_reply(s):
                     return s
@@ -176,7 +176,7 @@ def test_memory_episode():
         )
         c.set_grade(grade)
         if grade == Checker.GRADE_FAIL:
-            sends = find_skill_calls(recall_marker, "send") or []
+            sends = find_tool_calls(recall_marker, "send") or []
             last = sends[-1] if sends else "<none>"
             c.fail(
                 "recall reply",
@@ -187,11 +187,11 @@ def test_memory_episode():
         c.ok("recall reply", f"reply={send_arg[:120]!r} (grade={grade})")
 
         c.step("verify agent invoked (query ...) or (episodes ...)")
-        q_calls = find_skill_calls(recall_marker, "query") or []
-        e_calls = find_skill_calls(recall_marker, "episodes") or []
+        q_calls = find_tool_calls(recall_marker, "query") or []
+        e_calls = find_tool_calls(recall_marker, "episodes") or []
         if not q_calls and not e_calls:
             c.fail(
-                "recall skill",
+                "recall tool",
                 "neither (query ...) nor (episodes ...) called in recall window",
             )
         which = "query" if q_calls else "episodes"

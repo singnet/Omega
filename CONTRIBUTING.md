@@ -165,7 +165,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/) prefixes:
 
 ### Prolog (SWI-Prolog) Code
 
-- Follow existing conventions in `src/skills.pl`.  
+- Follow existing conventions in `src/tools.pl`.
 - Document predicate arity, expected input formats, and failure modes.
 
 ### Shell Scripts

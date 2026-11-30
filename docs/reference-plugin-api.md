@@ -278,27 +278,31 @@ sh run.sh run.metta provider=Example
 
 A plugin can dynamically add new tools or modify the agent's prompt if it is
 required. This ability is provided by the following MeTTa functions:
-- `(add-skill $function $description $arguments)` - adds a tool
-- `(remove-skill $function)` - removes a tool by its function name
+- `(add-tool $function $description $arguments)` - adds a tool
+- `(remove-tool $function)` - removes a tool by its function name
 - `(add-prompt-extension $handle $text)` - adds text to the prompt
 - `(remove-prompt-extension $handle)` - removes text from the prompt by the
   handle
 
-`add-skill` stores the tool. Before each request the agent turns every stored
+`add-tool` stores the tool. Before each request the agent turns every stored
 tool into a tool schema: `$function` is the tool name, `$description` is its
 `description`, and each element of `$arguments` is a required string parameter
 named after the element. `$arguments` is a tuple of symbols, or `()` for a tool
 without arguments. The LLM can call the tool starting with the next request.
 The LLM passes every parameter as a separate string, so name each element after
 what the LLM has to pass, such as `research_name` in the workflow plugin.
-Calling `add-skill` with a name that is already registered replaces the
-earlier registration. `remove-skill` removes the tool from the following
+Calling `add-tool` with a name that is already registered replaces the
+earlier registration. `remove-tool` removes the tool from the following
 requests, a built-in tool as well as an added one. `$function` is the name of
 the MeTTa function that runs the tool, so the plugin defines it in its own
 file. The [OpenClaw plugin](/plugins/openclaw/openclaw.metta) shows a tool with
 one argument.
 
-One can look at [source code](/src/skills.metta) for a detailed description.
+Existing plugins can still call `add-skill`, `remove-skill`, `getSkills`, and
+`getSkillRules`. These aliases use the same registry and rules as `add-tool`,
+`remove-tool`, `getRegisteredTools`, and `getToolRules`, respectively.
+
+One can look at [source code](/src/tools.metta) for a detailed description.
 Please also look at [workflow plugin](/plugins/workflow/workflow.metta) for
 example usage.
 
@@ -308,4 +312,4 @@ One can add the callback which is called on each main agent loop iteration:
 
 Callback is called once in the beginning of the each loop iteration and it has
 a single parameter which receives the iteration number. Please see [unit
-tests](/tests/src_skills.metta) for an example of usage.
+tests](/tests/src_tools.metta) for an example of usage.

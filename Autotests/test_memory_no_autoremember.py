@@ -18,7 +18,7 @@ import subprocess
 import time
 
 from helpers import (
-    CHROMA_SQLITE, CONTAINER, Checker, find_skill_calls,
+    CHROMA_SQLITE, CONTAINER, Checker, find_tool_calls,
     HISTORY_FILE, dexec, make_prompt, send_prompt,
 )
 
@@ -104,7 +104,7 @@ def test_memory_no_autoremember():
         time.sleep(60)
 
         c.step("check whether the agent decided to (remember ...) on its own")
-        remember_calls = find_skill_calls(c.run_id, "remember") or []
+        remember_calls = find_tool_calls(c.run_id, "remember") or []
         explicit_remember = [a for a in remember_calls if fact_marker in a]
 
         count_after = chromadb_vector_count()

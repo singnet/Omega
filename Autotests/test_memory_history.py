@@ -1,11 +1,11 @@
 """
 Test: a chat prompt is appended to history.metta as an s-expression record
-that quotes our REQ-tag, together with the agent's skill-invocation response.
+that quotes our REQ-tag, together with the agent's tool-invocation response.
 
 Notes on format: the new agent writes history as top-level s-exp records
-`("YYYY-MM-DD HH:MM:SS" (...skills...))`. The old `HUMAN_MESSAGE:` line
+`("YYYY-MM-DD HH:MM:SS" (...tools...))`. The old `HUMAN_MESSAGE:` line
 format is no longer emitted — we anchor on the REQ-tag the agent echoes
-back in a skill argument.
+back in a tool argument.
 
 Run:
     pytest test_memory_history.py -s
@@ -13,9 +13,9 @@ Run:
 import time
 
 from helpers import (
-    HISTORY_FILE, Checker, _history_block_for_run_id, find_skill_calls,
+    HISTORY_FILE, Checker, _history_block_for_run_id, find_tool_calls,
     get_mtime, get_size, make_prompt, read_history, send_prompt,
-    wait_for_skill_call,
+    wait_for_tool_call,
 )
 
 
@@ -54,8 +54,8 @@ def test_memory_history():
         c.ok("history record", f"{len(block)} chars since first REQ-{c.run_id}")
 
         c.step("verify history contains (send ...) or (pin ...) for our run_id")
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=60)
-        pin_calls = find_skill_calls(c.run_id, "pin") or []
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=60)
+        pin_calls = find_tool_calls(c.run_id, "pin") or []
         if send_arg is None and not pin_calls:
             c.fail(
                 "agent s-exp",

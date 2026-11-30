@@ -1,5 +1,5 @@
 """
-Mock variant of test_skill_query.
+Mock variant of test_tool_query.
 
 Two-turn flow with mocked LLM:
 
@@ -10,20 +10,21 @@ Two-turn flow with mocked LLM:
 ChromaDB is real; only the LLM dispatch is mocked.
 
 Run:
-    pytest test_skill_query_mock.py -s
+    pytest test_tool_query_mock.py -s
 """
 import time
 
 
 from helpers import (
-    Checker, find_skill_calls, make_prompt, wait_for_skill_call, wait_for_skill_match,
+    Checker, find_tool_calls, make_prompt, wait_for_tool_call,
+    wait_for_tool_match,
 )
-from tg_helpers import tg_send_prompt
+from slack_helpers import sl_send_prompt
 
 
-def test_skill_query_telegram_mock(llm, tg):
-    with Checker("query skill recall (telegram mock)") as c:
-        print(f"\n=== Omega: query telegram mock (run-id {c.run_id}) ===",
+def test_tool_query_slack_mock(llm, sl):
+    with Checker("query tool recall (slack mock)") as c:
+        print(f"\n=== Omega: query slack mock (run-id {c.run_id}) ===",
               flush=True)
 
         secret_color = f"azure-{c.run_id}"
@@ -35,7 +36,7 @@ def test_skill_query_telegram_mock(llm, tg):
         c.step("seed: ask agent to remember a unique color")
         seed_prompt = make_prompt(
             seed_id,
-            f"Please use your `remember` skill to store this exact fact "
+            f"Please use your `remember` tool to store this exact fact "
             f"verbatim: 'My favorite color is {secret_color}.' Acknowledge "
             f"with one short send.",
         )
@@ -44,9 +45,9 @@ def test_skill_query_telegram_mock(llm, tg):
             [
                 ("remember", { "content": f"My favorite color is {secret_color}." }),
                 ("send", { "content": f"Stored: favorite colour is {secret_color}." }),
-            ],
+            ]
         )
-        tg_send_prompt(tg, seed_prompt)
+        sl_send_prompt(sl, seed_prompt)
         c.ok("irc-seed", f"run-id={seed_id}")
 
         c.step("seed: verify (remember ...) carries the secret color")
@@ -54,11 +55,11 @@ def test_skill_query_telegram_mock(llm, tg):
         def has_color(arg):
             return secret_color.lower() in arg.lower()
 
-        remember_arg = wait_for_skill_match(
+        remember_arg = wait_for_tool_match(
             seed_id, "remember", has_color, timeout=30,
         )
         if remember_arg is None:
-            calls = find_skill_calls(seed_id, "remember") or []
+            calls = find_tool_calls(seed_id, "remember") or []
             c.fail("remember planted",
                    f"no (remember ...) carrying {secret_color!r}. "
                    f"Got: {[a[:80] for a in calls[:3]]}")
@@ -69,10 +70,10 @@ def test_skill_query_telegram_mock(llm, tg):
 
         # ---------- recall turn ----------
         recall_id = c.run_id + 1
-        c.step("recall: ask agent to look up the color via query skill")
+        c.step("recall: ask agent to look up the color via query tool")
         recall_prompt = make_prompt(
             recall_id,
-            "Earlier I told you my favorite color. Use your `query` skill "
+            "Earlier I told you my favorite color. Use your `query` tool "
             "(short phrase, embedding lookup) to recall it from long-term "
             "memory and tell me the exact color name.",
         )
@@ -83,23 +84,23 @@ def test_skill_query_telegram_mock(llm, tg):
                 ("send", { "content": f"Your favorite color is {secret_color}." }),
             ],
         )
-        tg_send_prompt(tg, recall_prompt)
+        sl_send_prompt(sl, recall_prompt)
         c.ok("irc-recall", f"run-id={recall_id}")
 
         c.step("verify agent invoked (query ...)")
-        q_arg = wait_for_skill_call(recall_id, "query", timeout=30)
+        q_arg = wait_for_tool_call(recall_id, "query", timeout=30)
         if q_arg is None:
             c.fail("query invoked", "no (query ...) call within timeout")
         c.ok("query invoked", f"arg={q_arg[:80]!r}")
 
         c.step("verify agent sent a reply mentioning the secret color")
-        send_arg = wait_for_skill_match(
+        send_arg = wait_for_tool_match(
             recall_id, "send",
             lambda a: secret_color.lower() in a.lower(),
             timeout=30,
         )
         if send_arg is None:
-            sends = find_skill_calls(recall_id, "send") or []
+            sends = find_tool_calls(recall_id, "send") or []
             c.fail("send mentions color",
                    f"no send carries {secret_color!r}. "
                    f"Got: {[a[:80] for a in sends[:3]]}")

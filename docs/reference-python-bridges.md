@@ -96,7 +96,7 @@ Request and response types for the LLM, the provider registry, and the conversio
 | `registerLLMProvider(id, provider)` | Register a provider under the id that the `provider` configuration parameter uses. |
 | `llmProviderStart(provider)` | Start the selected provider. |
 | `llmProviderChat(request)` | Send a request to the selected provider and check the response with `_validate_response`. Returns an empty `LLMResponse` if the provider raises an exception. |
-| `getTools(skills)` | Turn the `(name description arguments)` triples from `getSkills` into `LLMTool` objects. |
+| `getTools(registered_tools)` | Turn the `(name description arguments)` triples from `getRegisteredTools` into `LLMTool` objects. |
 | `llmRequestMessage`, `llmToolCallMessage`, `llmToolCallResponseMessage` | Build a message of the types above. |
 | `llmRequest(prompt, episodes, max_tokens, reasoning_mode, tools)` | Build a request from the system message, the other messages, and the tools. |
 | `llmResponseCalls`, `llmResponseIsEmpty`, `llmResponseIsError`, `llmResponseGetError` | Read a response. |
@@ -108,14 +108,14 @@ Request and response types for the LLM, the provider registry, and the conversio
 
 List helpers for the message list of the loop: `listNew`, `listAppend`, and `listSlice`.
 
-## `src/skills.pl`
+## `src/tools.pl`
 
 Prolog helpers imported via `import_prolog_functions_from_file`.
 
 | Predicate | Purpose |
 |---|---|
 | `shell/2` | Run a shell command as `timeout -k 1s 5s sh -c <command>`, passing the command unchanged, and capture stdout and stderr together. Returns `timeout_error` if the command is still running after 5 seconds. |
-| `first_char/2` | Return the first character of a string. `src/skills.metta` imports it, and no code calls it. |
+| `first_char/2` | Return the first character of a string. `src/tools.metta` imports it, and no code calls it. |
 
 ## `src/websearch.py`
 

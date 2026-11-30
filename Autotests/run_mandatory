@@ -10,8 +10,8 @@ mock/test_edit_delete_line_mock.py
 mock/test_git_local_commit_mock.py
 mock/test_git_pull_public_mock.py
 mock/test_idle_nop_mock.py
-mock/test_io_policy_skill_mock.py
-mock/test_last_skill_results_visible_next_turn_mock.py
+mock/test_io_policy_tool_mock.py
+mock/test_last_tool_results_visible_next_turn_mock.py
 mock/test_llm.py
 mock/test_memory_chromadb_mock.py
 mock/test_memory_history_byte_window_truncation_mock.py
@@ -28,8 +28,8 @@ mock/test_run_repeated_mock.py
 mock/test_search_basic_mock.py
 mock/test_search_invalid_mock.py
 mock/test_search_weather_mock.py
-mock/test_skill_metta_mock.py
-mock/test_skill_pin_mock.py
+mock/test_tool_metta_mock.py
+mock/test_tool_pin_mock.py
 mock/test_call_id_number_overflow_mock.py
 mock/test_tool_call_field_boundaries_mock.py
 mock/test_tool_call_injection_e2e_mock.py

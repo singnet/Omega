@@ -1,4 +1,4 @@
-"""Filesystem helpers and verified writes for Omega skills.
+"""Filesystem helpers and verified writes for Omega tools.
 
 Verified write results use a disk read-back for the size, hash, and content
 snippets. Write failures return an explicit *-FAILED result to the agent loop.
@@ -373,7 +373,7 @@ def _write(path, data, append):
             f.write(data)
         with open(path, "rb") as stream:
             return _verified_result(word, path, _readback(stream))
-    except Exception as e:  # the skill must return a result, never raise into the loop
+    except Exception as e:  # the tool must return a result, never raise into the loop
         logger.error(f"[FILE_IO] {word.lower()} failed file={path} err={e}")
         return f"{word}-FAILED file={path}: {e}"
 
@@ -410,7 +410,7 @@ def delete_file(path):
         return f"DELETE-FAILED file={path}: path is a directory"
     try:
         os.remove(path)
-    except Exception as e:  # the skill must return a result, never raise into the loop
+    except Exception as e:  # the tool must return a result, never raise into the loop
         logger.error(f"[FILE_IO] delete failed file={path} err={e}")
         return f"DELETE-FAILED file={path}: {e}"
     if os.path.exists(path):  # race: something recreated it between remove() and here

@@ -6,7 +6,7 @@ from collections import Counter
 from helpers import CONTAINER, Checker, make_prompt
 
 WORKFLOW = "test-workflow"
-WORKFLOW_SKILL = "test-skill"
+WORKFLOW_TOOL = "test-tool"
 VALID_TOOL_NAME = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
 
@@ -114,7 +114,7 @@ def test_workflow_reload_tools_mock(llm, comm):
             request = wait_request_after(f"REQ-{ids[8]}")
             assert request is not None, "missing tool response after the rejected load"
             assert "ERROR: invalid workflow name" in request
-            assert WORKFLOW_SKILL not in tool_names(request)
+            assert WORKFLOW_TOOL not in tool_names(request)
 
             c.step("load the workflow and read the tools of the next request")
             load(ids[0])
@@ -128,9 +128,9 @@ def test_workflow_reload_tools_mock(llm, comm):
             if invalid:
                 c.fail("tool names", f"names outside {VALID_TOOL_NAME.pattern}: {invalid}")
             counts = Counter(first)
-            if counts[WORKFLOW_SKILL] != 1:
-                c.fail("first tools", f"{WORKFLOW_SKILL} appears {counts[WORKFLOW_SKILL]} times in {first}")
-            c.ok("first tools", f"{len(first)} tools, {WORKFLOW_SKILL} once")
+            if counts[WORKFLOW_TOOL] != 1:
+                c.fail("first tools", f"{WORKFLOW_TOOL} appears {counts[WORKFLOW_TOOL]} times in {first}")
+            c.ok("first tools", f"{len(first)} tools, {WORKFLOW_TOOL} once")
 
             c.step("unload the workflow and read the tools of the next request")
             unload(ids[1])
@@ -138,9 +138,9 @@ def test_workflow_reload_tools_mock(llm, comm):
             if second is None:
                 c.fail("tools after unload", "no REQUEST line after the unload turn")
             assert second is not None
-            if WORKFLOW_SKILL in second:
-                c.fail("tools after unload", f"{WORKFLOW_SKILL} is still in {second}")
-            c.ok("tools after unload", f"{len(second)} tools, no {WORKFLOW_SKILL}")
+            if WORKFLOW_TOOL in second:
+                c.fail("tools after unload", f"{WORKFLOW_TOOL} is still in {second}")
+            c.ok("tools after unload", f"{len(second)} tools, no {WORKFLOW_TOOL}")
 
             c.step("load the workflow again and read the tools of the next request")
             load(ids[2])
@@ -148,8 +148,8 @@ def test_workflow_reload_tools_mock(llm, comm):
             if third is None:
                 c.fail("tools after reload", "no REQUEST line after the second load turn")
             assert third is not None
-            if WORKFLOW_SKILL not in third:
-                c.fail("tools after reload", f"{WORKFLOW_SKILL} is missing from {third}")
+            if WORKFLOW_TOOL not in third:
+                c.fail("tools after reload", f"{WORKFLOW_TOOL} is missing from {third}")
             if set(third) != set(first):
                 c.fail("tools after reload",
                        f"first load only {sorted(set(first) - set(third))}, "
@@ -169,12 +169,12 @@ def test_workflow_reload_tools_mock(llm, comm):
             if f"There is an active workflow: {WORKFLOW}" not in request:
                 c.fail("double load", "the second load was not rejected")
             doubled = tool_names(request)
-            if Counter(doubled)[WORKFLOW_SKILL] != 1:
+            if Counter(doubled)[WORKFLOW_TOOL] != 1:
                 c.fail("double load",
-                       f"{WORKFLOW_SKILL} appears {Counter(doubled)[WORKFLOW_SKILL]} times in {doubled}")
+                       f"{WORKFLOW_TOOL} appears {Counter(doubled)[WORKFLOW_TOOL]} times in {doubled}")
             time.sleep(5)
             _flush(comm)
-            c.ok("double load", f"rejected, {WORKFLOW_SKILL} once")
+            c.ok("double load", f"rejected, {WORKFLOW_TOOL} once")
 
             c.step("one more turn, the tools of the last request")
             turn(ids[3], "Say that the workflow is ready.",

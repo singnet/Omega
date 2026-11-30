@@ -1,5 +1,5 @@
 """
-Mock test: results of skill calls in turn N are exposed to the LLM at
+Mock test: results of tool calls in turn N are exposed to the LLM at
 turn N+1 via the messages section of the assembled prompt.
 This is a one-iteration carry that lets the agent reference the output
 of (metta ...), (query ...), (shell ...) etc. without persisting it.
@@ -9,13 +9,13 @@ docker log to find the REQUEST line for the NEXT iteration and
 confirm it contains the last tool call results marker.
 
 Run:
-    pytest test_last_skill_results_visible_next_turn_mock.py -s
+    pytest test_last_tool_results_visible_next_turn_mock.py -s
 """
 import subprocess
 import time
 
 from helpers import (
-    CONTAINER, Checker, make_prompt, send_prompt, wait_for_skill_call,
+    CONTAINER, Checker, make_prompt, send_prompt, wait_for_tool_call,
 )
 
 
@@ -27,7 +27,7 @@ def docker_logs():
     return (res.stdout or "") + (res.stderr or "")
 
 
-def test_last_skill_results_visible_next_turn_mock(llm, comm):
+def test_last_tool_results_visible_next_turn_mock(llm, comm):
     with Checker("Tool call results carries to next iteration (mock)") as c:
         print(f"\n=== Omega: lastresults carry (run-id {c.run_id}) ===",
               flush=True)
@@ -39,7 +39,7 @@ def test_last_skill_results_visible_next_turn_mock(llm, comm):
         c.step("turn 1: ask the agent to evaluate a metta expression")
         prompt1 = make_prompt(
             c.run_id,
-            f"Use the metta skill to evaluate the s-expression "
+            f"Use the metta tool to evaluate the s-expression "
             f"(+ {c.run_id} 1). Then acknowledge with a short send.",
         )
         # Mock answer uses the sentinel inside metta so we can locate it in
@@ -56,7 +56,7 @@ def test_last_skill_results_visible_next_turn_mock(llm, comm):
         c.ok("comm-1", f"run-id={c.run_id}")
 
         c.step("verify (metta ...) was invoked")
-        metta_arg = wait_for_skill_call(
+        metta_arg = wait_for_tool_call(
             c.run_id, "metta", timeout=60, arg_substr=sentinel,
         )
         if metta_arg is None:
@@ -64,7 +64,7 @@ def test_last_skill_results_visible_next_turn_mock(llm, comm):
                    f"no (metta ...) with sentinel {sentinel!r}")
         c.ok("metta invoked", f"arg={metta_arg!r}")
 
-        send_arg = wait_for_skill_call(c.run_id, "send", timeout=60)
+        send_arg = wait_for_tool_call(c.run_id, "send", timeout=60)
         if send_arg is None:
             c.fail("send fired", "agent did not acknowledge")
         c.ok("send fired", f"reply={send_arg[:60]!r}")
@@ -92,7 +92,7 @@ def test_last_skill_results_visible_next_turn_mock(llm, comm):
         c.ok("sentinel in lastresults",
              f"found in {len(relevant)} subsequent iteration prompt(s)")
 
-        deprecated_instruction = "you must rectify ALERT_FAILED skill use cases"
+        deprecated_instruction = "you must rectify ALERT_FAILED"
         if any(deprecated_instruction in ln for ln in relevant):
             c.fail("no unconditional failure instruction",
                    f"found deprecated prompt text: {deprecated_instruction!r}")

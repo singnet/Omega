@@ -13,8 +13,8 @@ Run:
 import time
 
 from helpers import (
-    Checker, HISTORY_FILE, dexec, find_skill_calls, make_prompt,
-    send_prompt, wait_for_skill_call,
+    Checker, HISTORY_FILE, dexec, find_tool_calls, make_prompt,
+    send_prompt, wait_for_tool_call,
 )
 
 MAX_HISTORY_BYTES = 30000
@@ -51,11 +51,11 @@ def test_memory_pin_window_visibility_mock(llm, comm):
         c.ok("comm-1", f"run-id={c.run_id}")
 
         c.step("verify pin was invoked")
-        pin_arg = wait_for_skill_call(
+        pin_arg = wait_for_tool_call(
             c.run_id, "pin", timeout=60, arg_substr=pin_marker,
         )
         if pin_arg is None:
-            calls = find_skill_calls(c.run_id, "pin") or []
+            calls = find_tool_calls(c.run_id, "pin") or []
             c.fail("pin invoked",
                    f"no (pin ...) with {pin_marker!r}. "
                    f"Got: {[a[:60] for a in calls[:3]]}")
@@ -102,7 +102,7 @@ def test_memory_pin_window_visibility_mock(llm, comm):
         c.ok("comm-2", f"run-id={recall_id}")
 
         c.step("verify agent sent acknowledgement in turn 2")
-        send_arg = wait_for_skill_call(recall_id, "send", timeout=60)
+        send_arg = wait_for_tool_call(recall_id, "send", timeout=60)
         if send_arg is None:
             c.fail("send invoked", "agent did not respond in turn 2")
         c.ok("send invoked", f"reply={send_arg[:80]!r}")

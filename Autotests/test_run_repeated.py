@@ -12,7 +12,7 @@ Run:
 import time
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt,
+    Checker, dexec, dexec_root, find_tool_calls, make_prompt,
     send_prompt, try_with_clarification, wait_for_file,
 )
 
@@ -86,7 +86,7 @@ def test_run_repeated():
         )
         c.set_grade(grade)
         if grade == Checker.GRADE_FAIL:
-            sh = find_skill_calls(c.run_id, "shell") or []
+            sh = find_tool_calls(c.run_id, "shell") or []
             c.fail(
                 "line count",
                 f"only {_line_count()}/{EXPECTED_RUNS} lines after "

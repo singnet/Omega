@@ -2,7 +2,7 @@ import re
 import subprocess
 import time
 
-from helpers import CONTAINER, Checker, make_prompt, wait_for_skill_call
+from helpers import CONTAINER, Checker, make_prompt, wait_for_tool_call
 
 
 def docker_logs():
@@ -34,7 +34,7 @@ def test_tool_result_for_every_call_mock(llm, comm):
         c.ok("comm", f"run-id={c.run_id}")
 
         c.step("wait for the send")
-        if wait_for_skill_call(c.run_id, "send", timeout=60) is None:
+        if wait_for_tool_call(c.run_id, "send", timeout=60) is None:
             c.fail("send fired", "the agent did not run the send after read-file")
         c.ok("send fired")
 

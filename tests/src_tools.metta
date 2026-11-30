@@ -1,6 +1,7 @@
 !(import! &self ./tests/lib/utils)
 !(import! &self ../src/helper.py)
 !(import! &self ./src/utils)
+; Load the registry through the compatibility entry point used by older plugins.
 !(import! &self ./src/skills)
 
 ; Define the selected channel and memory path used by the Telegram prompt
@@ -8,24 +9,49 @@
 (= (commchannel) telegram)
 (= (memoryDirectory) (joinPath ((projectRootDirectory) "memory")))
 
-; used by prompt-extension
+!(import! &self (library lib_llm))
+!(import! &self ../src/providers.py)
 !(import! &self ./src/loop)
+(= (provider) Test)
+(= (getPrompt $provider) "Test prompt")
+(= (getHistory) "")
+
+!(test (contains-text (once (getContext)) " TOOLS: ") True)
+
+;; A plugin importing the old path must preserve the running registry.
+!(remove-tool nop)
+!(import! &self ./src/skills)
+!(test (collapse (match &self (dynamic-tool nop $_) nop)) ())
 
 !(test (progn
-         (add-skill test-skill "This is a test skill" (test_arg))
-         (expression-count-item (getSkills) (test-skill "This is a test skill" (test_arg))))
+         (add-tool test-tool "This is a test tool" (test_arg))
+         (expression-count-item (getRegisteredTools) (test-tool "This is a test tool" (test_arg))))
        1)
 
 !(test (progn
-         (add-skill test-skill-2 "This is a test skill" (test_arg))
-         (add-skill test-skill-2 "This is a test skill" (test_arg))
-         (expression-count-item (getSkills) (test-skill-2 "This is a test skill" (test_arg))))
+         (add-tool test-tool-2 "This is a test tool" (test_arg))
+         (add-tool test-tool-2 "This is a test tool" (test_arg))
+         (expression-count-item (getRegisteredTools) (test-tool-2 "This is a test tool" (test_arg))))
        1)
 
 !(test (progn
-         (remove-skill test-skill)
-         (expression-count-item (getSkills) (test-skill "This is a test skill" (test_arg))))
+         (remove-tool test-tool)
+         (expression-count-item (getRegisteredTools) (test-tool "This is a test tool" (test_arg))))
        0)
+
+!(test (progn
+         (add-skill legacy-tool "Legacy registration" ())
+         (add-tool legacy-tool "Updated registration" (value))
+         (expression-count-item (getSkills) (legacy-tool "Updated registration" (value))))
+       1)
+!(test (expression-count-item (getRegisteredTools) (legacy-tool "Legacy registration" ())) 0)
+!(test (contains-text (py-call (str (collectTools))) "LLMTool[name='legacy-tool'") True)
+!(test (progn
+         (remove-skill legacy-tool)
+         (expression-count-item (getRegisteredTools) (legacy-tool "Updated registration" (value))))
+       0)
+!(test (contains-text (py-call (str (collectTools))) "LLMTool[name='legacy-tool'") False)
+!(test (== (getSkillRules) (getToolRules)) True)
 
 !(test (progn
          (add-prompt-extension test-prompt "TEST PROMPT EXTENSION")

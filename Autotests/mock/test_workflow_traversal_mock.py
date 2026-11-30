@@ -11,7 +11,7 @@ from helpers import (
 )
 
 WORKFLOW = "test-workflow"
-WORKFLOW_SKILL = "test-skill"
+WORKFLOW_TOOL = "test-tool"
 REJECTED = "ERROR: invalid workflow name"
 MEMORY = os.path.dirname(HISTORY_FILE)
 NOBODY = "65534:65534"
@@ -168,8 +168,8 @@ def load_by_name(llm, comm, c, name, probe, marker):
         c.fail("rejected", f"{REJECTED!r} is not in the next request")
     c.ok("rejected", REJECTED)
     if probe in tool_names(request):
-        c.fail("probe skill", f"{probe} is registered after the rejected load")
-    c.ok("probe skill", f"{probe} is not in the tools")
+        c.fail("probe tool", f"{probe} is registered after the rejected load")
+    c.ok("probe tool", f"{probe} is not in the tools")
 
 
 def load_bundled(llm, comm, c):
@@ -177,9 +177,9 @@ def load_bundled(llm, comm, c):
     request = run_turn(llm, comm, c, "good", [("workflow-load-instructions", {"workflow_name": WORKFLOW})])
     if "There is an active workflow" in request:
         c.fail("no active workflow", "the rejected load left a workflow active")
-    if WORKFLOW_SKILL not in tool_names(request):
-        c.fail("bundled workflow", f"{WORKFLOW_SKILL} is not in the tools after loading {WORKFLOW}")
-    c.ok("bundled workflow", f"{WORKFLOW_SKILL} is in the tools")
+    if WORKFLOW_TOOL not in tool_names(request):
+        c.fail("bundled workflow", f"{WORKFLOW_TOOL} is not in the tools after loading {WORKFLOW}")
+    c.ok("bundled workflow", f"{WORKFLOW_TOOL} is in the tools")
 
 
 def unload_quietly(llm, comm, c):

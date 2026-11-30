@@ -1,6 +1,6 @@
 # Reference — I/O Tools
 
-Defined in `src/skills.metta`; the `shell` tool is backed by `src/skills.pl`, the write and delete tools by `src/fileio.py`.
+Defined in `src/tools.metta`; the `shell` tool is backed by `src/tools.pl`, the write and delete tools by `src/fileio.py`.
 
 ---
 

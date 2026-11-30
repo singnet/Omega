@@ -13,7 +13,7 @@ testing LLM behavior.
 Run:
     pytest test_prompt_missing_files_mock.py -s
 """
-from helpers import Checker, dexec_root, make_prompt, wait_for_skill_call
+from helpers import Checker, dexec_root, make_prompt, wait_for_tool_call
 
 
 PROMPT_FILE = "/PeTTa/repos/Omega/memory/prompt.txt"
@@ -42,7 +42,7 @@ def test_missing_default_prompt_mock(llm, comm):
             comm.send_message(prompt)
 
             c.step("Verify agent survived and responded")
-            send_arg = wait_for_skill_call(c.run_id, "send", timeout=30)
+            send_arg = wait_for_tool_call(c.run_id, "send", timeout=30)
             if send_arg is None:
                 c.fail("send", "Agent crashed or failed to respond due to missing prompt")
             c.ok("send", "Agent successfully processed with an empty prompt string")
@@ -68,7 +68,7 @@ def test_missing_provider_prompt_mock(llm, comm):
             comm.send_message(prompt)
 
             c.step("Verify agent successfully used fallback prompt")
-            send_arg = wait_for_skill_call(c.run_id, "send", timeout=30)
+            send_arg = wait_for_tool_call(c.run_id, "send", timeout=30)
             if send_arg is None:
                 c.fail("send", "Agent did not respond")
             c.ok("send", "Fallback to default prompt worked successfully")

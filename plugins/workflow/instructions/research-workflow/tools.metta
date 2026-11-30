@@ -1,15 +1,14 @@
-; Declare skills to be added to the agent skills when workflow is loaded and
-; removed on unloading workflow
+; Tools available while the research workflow is active.
 
-(skill research-start "Create research project folders" (research_name topic))
-(skill research-step "Mark research step done" (research_name step result next_action))
-(skill research-checkpoint "Pause for user approval" (researchname message))
-(skill research-complete "Finish research and unload workflow" (researchname))
-(skill load-research-dynamic-instructions " Load a generated file into active context" (researchname_in_quotes filename_in_quotes))
-(skill research-write-file "Write a UTF-8 file inside an existing research project" (research_name relative_path content))
-(skill researchDir "Get research directory" ())
+(tool research-start "Create research project folders" (research_name topic))
+(tool research-step "Mark research step done" (research_name step result next_action))
+(tool research-checkpoint "Pause for user approval" (researchname message))
+(tool research-complete "Finish research and unload workflow" (researchname))
+(tool load-research-dynamic-instructions " Load a generated file into active context" (researchname_in_quotes filename_in_quotes))
+(tool research-write-file "Write a UTF-8 file inside an existing research project" (research_name relative_path content))
+(tool researchDir "Get research directory" ())
 
-;; Actual skills implementation
+;; Tool implementations
 
 (= (load-research-dynamic-instructions $research-name $filename)
    (if (not (valid-file-or-folder-name $research-name))

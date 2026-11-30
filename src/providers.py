@@ -278,10 +278,15 @@ def _validate_response(request: LLMRequest, response: LLMResponse) -> LLMRespons
                 break
     return response
 
-def getTools(skills):
-    """Form a list of tools for LLM from the list of skills"""
+def getTools(registered_tools=None, *, skills=None):
+    """Build LLM tool schemas from registered MeTTa tool definitions."""
+    # Older Python plugins may pass the registry by keyword.
+    if skills is not None:
+        if registered_tools is not None:
+            raise TypeError("Pass tool definitions only once")
+        registered_tools = skills
     tools = []
-    for name, desc, params in skills:
+    for name, desc, params in registered_tools:
         tool = LLMTool().with_name(name).with_description(desc)
         for param in params:
             tool.add_parameter(LLMToolParameter().with_name(param))

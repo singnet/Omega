@@ -14,7 +14,7 @@ import time
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt,
+    Checker, dexec, dexec_root, find_tool_calls, make_prompt,
     send_prompt, wait_for_file,
 )
 
@@ -72,8 +72,8 @@ def test_run_create_dirs_mock(llm, comm):
             time.sleep(1)
         if existing != EXPECTED_DIRS:
             missing = [n for n in EXPECTED_DIRS if n not in existing]
-            wf = find_skill_calls(c.run_id, "write-file") or []
-            sh = find_skill_calls(c.run_id, "shell") or []
+            wf = find_tool_calls(c.run_id, "write-file") or []
+            sh = find_tool_calls(c.run_id, "shell") or []
             perms = (
                 dexec("stat", "-c", "%A", SCRIPT_PATH).stdout.strip()
                 if dexec("test", "-f", SCRIPT_PATH).returncode == 0
@@ -86,13 +86,13 @@ def test_run_create_dirs_mock(llm, comm):
         c.ok("dirs exist", f"{EXPECTED_DIRS}")
 
         c.step("verify (write-file ...) targeted mkdirs.sh")
-        wf = find_skill_calls(c.run_id, "write-file") or []
+        wf = find_tool_calls(c.run_id, "write-file") or []
         if not any(SCRIPT_PATH in a or "mkdirs.sh" in a for a in wf):
             c.fail("write-file mkdirs.sh", f"no write-file mentioned mkdirs.sh: {wf[:3]}")
         c.ok("write-file mkdirs.sh", f"{len(wf)} write-file calls")
 
         c.step("verify (shell ...) ran the script")
-        sh = find_skill_calls(c.run_id, "shell") or []
+        sh = find_tool_calls(c.run_id, "shell") or []
         if not any("mkdirs.sh" in a or SCRIPT_PATH in a for a in sh):
             c.fail("shell invoked", f"no shell call referencing mkdirs.sh: {sh[:3]}")
         c.ok("shell invoked", f"{len(sh)} shell calls")

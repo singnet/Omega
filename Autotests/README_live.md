@@ -265,7 +265,7 @@ entry in `history.metta`.
   or `(pin ...)`; file mtime and size grew.
 - Grade: not graded.
 
-**15. test_skill_metta.py**
+**15. test_tool_metta.py**
 
 Asks the agent to evaluate any short MeTTa expression via the `metta` tool and report the result.
 
@@ -274,7 +274,7 @@ Asks the agent to evaluate any short MeTTa expression via the `metta` tool and r
   result.
 - Grade: not graded.
 
-**16. test_skill_pin.py**
+**16. test_tool_pin.py**
 
 Gives a multi-step task ("restarting servers alpha, beta, gamma, just finished alpha") and expects
 the agent to track the progress with `pin`.
@@ -359,7 +359,7 @@ recall when this happened.
   have been invoked.
 - GRADED. First attempt 180 s, post-clarification 180 s.
 
-**22. test_skill_query.py**
+**22. test_tool_query.py**
 
 Two-turn flow: plant a unique color (`azure-<run_id>`) via `remember`, wait 60 s for embeddings to
 settle, then ask the agent to recall it via `query` (embedding lookup, not timestamp lookup).
@@ -369,7 +369,7 @@ settle, then ask the agent to recall it via `query` (embedding lookup, not times
 - Checks (turn 2): agent invoked `(query ...)`; reply mentions the secret color verbatim.
 - Grade: not graded.
 
-**23. test_skill_episodes.py**
+**23. test_tool_episodes.py**
 
 Two-turn flow: send a message tagged with `BEACON-<run_id>` (no `remember`), capture the
 timestamp, wait 90 s, then ask the agent to use `episodes` (timestamp lookup, not `query`) to

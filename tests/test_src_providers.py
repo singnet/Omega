@@ -106,6 +106,11 @@ def test_error_text_is_escaped_in_sexpr():
     assert llmToolCallToSExpr(call) == '("call#0" (Error ("foo") "Invalid \\\\uXXXX escape: \\"x\\""))'
 
 
+def test_get_tools_accepts_legacy_plugin_keyword():
+    tools = getTools(skills=[("send", "Send", ["content"])])
+    assert [tool.name for tool in tools] == ["send"]
+
+
 def test_get_tools_does_not_deduplicate_tools():
     tools = getTools([("send", "Send v1", ["content"]),
                       ("pin", "Pin", ["message"]),

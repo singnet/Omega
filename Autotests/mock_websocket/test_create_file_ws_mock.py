@@ -1,6 +1,6 @@
 """
 WebSocket variant of test_create_file: Omega creates hello.txt with content
-"Hello" in /tmp/testcat. Skill smoke over the WebSocket transport.
+"Hello" in /tmp/testcat. Tool smoke over the WebSocket transport.
 
 Run:
     pytest test_create_file_ws_mock.py -s
