@@ -65,7 +65,7 @@ source venv/bin/activate
 pytest -s -v mock/test_*_mock.py
 ```
 
-The `LlmMockController`, `CommMockServer`, and the OpenClaw Gateway stub are provided by session-scoped fixtures in `mock/conftest.py`, so all three are started once per pytest session. Expected output: `55 passed`, minus the ones whose optional variables are unset - `test_git_push_to_remote_mock` skips without `OMEGA_GIT_TOKEN`, and the eight OpenClaw tests skip without `OMEGA_OPENCLAW_TOKEN` (see "OpenClaw plugin" below).
+The `LlmMockController`, `CommMockServer`, and the OpenClaw Gateway stub are provided by session-scoped fixtures in `mock/conftest.py`, so all three are started once per pytest session. Expected output: `71 passed`, minus the ones whose optional variables are unset - `test_git_push_to_remote_mock` skips without `OMEGA_GIT_TOKEN`, and the eight OpenClaw tests skip without `OMEGA_OPENCLAW_TOKEN` (see "OpenClaw plugin" below).
 
 ## 5a. OpenClaw plugin (`test_openclaw_delegate_mock.py`)
 
@@ -108,7 +108,7 @@ This removes the `omega` container and the `omega-memory` volume created by the 
 
 # Tests description
 
-All 55 tests follow the same pattern: the test registers a fixed mock-LLM answer for the prompt via `llm.set_answer(prompt, response)`, delivers the prompt to the agent over the test channel via `comm.send_message(prompt)`, then verifies the resulting tool calls and side effects (filesystem, `history.metta`, ChromaDB, docker logs). The OpenClaw group additionally drives the stub Gateway, whose replies are real rather than scripted. Because the LLM is deterministic, no `try_with_clarification` retries are needed; every test either passes on the first attempt or fails outright.
+All 71 tests follow the same pattern: the test registers a fixed mock-LLM answer for the prompt via `llm.set_answer(prompt, response)`, delivers the prompt to the agent over the test channel via `comm.send_message(prompt)`, then verifies the resulting tool calls and side effects (filesystem, `history.metta`, ChromaDB, docker logs). The OpenClaw group additionally drives the stub Gateway, whose replies are real rather than scripted. Because the LLM is deterministic, no `try_with_clarification` retries are needed; every test either passes on the first attempt or fails outright.
 
 ## Creating files
 
@@ -453,7 +453,15 @@ Loading a workflow again must not repeat its tools in the request to the LLM. An
 - Mock answers: `send` for an ordinary turn, then `nop` for the idle message. The test removes the idle answer with `clear_answer`, so later tests get no answer on idle turns. Then it answers one more ordinary turn with `send`, which restarts the idle iteration count, so idle requests follow it again.
 - Checks: `nop` is among the tools of the request that carries its result; the result is `SUCCESS` without an error; nothing reaches the channel while the agent idles; after `clear_answer` the idle requests get no answer again.
 
-### 44. test_workflow_plugin_mock.py::test_workflow_list_in_prompt
+### 44. test_workflow_traversal_mock.py
+
+`workflow-load-instructions` takes a workflow name, and the name must not lead out of the workflow instructions directory. Four tests try an absolute path, `../` into `memory`, a deep `../` that reaches the filesystem root, and a deep `../` followed by loading the bundled `test-workflow`. Each attack names a directory with a `skill.metta` that touches a marker file through `py-call`.
+
+- Mock answers: `workflow-unload-instructions` first, then, in the first test only, a `shell` call that creates a control file, and `metta` calls with `(remove-skill shell)` and `(remove-skill metta)`. Then a `shell` call that has to do nothing, two `write-file` calls that put `SKILL.md` and `skill.metta` into a directory owned by `nobody`, and `workflow-load-instructions` with the attacking name. The last test adds `workflow-load-instructions test-workflow`, and every test ends with `workflow-unload-instructions`.
+- Checks: the control file is created while `shell` is still registered, so the missing file after the removal means something; the marker is absent, the next request carries `ERROR: invalid workflow name`, and the probe skill from `skill.metta` is not among the tools. In the last test `test-skill` is among the tools after the bundled load and there is no `There is an active workflow` line. A build without the fix creates the marker.
+- The test removes `shell` and `metta` from the running agent and cannot add them back, since `add-skill` is called through `metta`. When the module ends, a fixture restarts the container with `docker restart`, waits for a new `iteration 1` in `docker logs`, and sends one more message with a `send` answer to check that the mock channel works again, so the tests that run later start with a normal agent. The restart also happens when a test fails.
+
+### 45. test_workflow_plugin_mock.py::test_workflow_list_in_prompt
 
 The workflow plugin lists the available workflows in the prompt with the `description` from the frontmatter of each `SKILL.md`, so the agent knows which workflow to load.
 

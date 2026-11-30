@@ -14,6 +14,8 @@ provider: Anthropic
 maxOutputToken: 6000
 # Reasoning-effort hint passed to the provider
 reasoningMode: medium
+# Forward reasoningMode as reasoning_effort for OpenAIAPI and ASICloud
+supportsReasoningEffort: false
 # How long idle before the next scheduled wake-up (seconds)
 wakeupInterval: 600
 # Send the Omega version to the communication channel on startup.
@@ -126,7 +128,7 @@ openaiapi_model: "qwen3.5:9b"
 # ASICloud
 # Enabled with provider: ASICloud
 # Default model
-asicloud_model: "minimax/minimax-m3"
+asicloud_model: "minimax/minimax-m3.1-flash"
 
 # Anthropic
 # Enabled with provider: Anthropic
@@ -167,8 +169,8 @@ asione_model: "asi1-ultra"
 # for details.
 #pluginWorkflowInstructionsDir: ./plugins/workflow/instructions
 # Path to the directory to keep workflow working files when workflow is active.
-# Default value is <memoryDirectory>/workflow_space
-#pluginWorkflowMemoryDir: ./memory/workflow_space
+# Must be beneath memoryDirectory without symbolic links. Default is <memoryDirectory>/workflow_space.
+#pluginWorkflowMemoryDir: ./repos/Omega/memory/workflow_space
 
 # OpenClaw
 openClawEnabled: disabled

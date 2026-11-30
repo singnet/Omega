@@ -124,6 +124,14 @@ Continue with [Usage](#usage) to select a provider and start the agent.
 
 Ensure that you have [Docker installed](https://docs.docker.com/engine/install/)
 
+> When reusing existing memory, **keep the same** embedding provider and model used
+to create it.
+
+Use `-e Local|OpenAI|ASICloud` or `EMBEDDING_PROVIDER` to select the
+embedding provider independently of the LLM provider. Switching can break
+memory writes and searches; equal vector dimensions do not guarantee
+that different models are compatible.
+
 Run Omega using the interactive launcher for release `v0.1.23`:
 ```bash
 curl -fsSL https://github.com/singnet/Omega/raw/refs/tags/v0.1.23/scripts/omega | bash -s -- singularitynet/omega:v0.1.23
@@ -199,7 +207,7 @@ Before running the system you need to choose your LLM API provider and export th
 |---|---|---|
 | `Anthropic` (default) | `ANTHROPIC_API_KEY` | Claude models via the Anthropic API. |
 | `OpenAI` | `OPENAI_API_KEY` | GPT models. Also reused by the OpenAI embedding provider below. |
-| `ASICloud` | `ASI_API_KEY` |  MiniMax models via ASI Alliance inference endpoint (`inference.asicloud.cudos.org`). |
+| `ASICloud` | `ASI_API_KEY` |  MiniMax models via ASI Alliance inference endpoint (`llm.a.singularitycompute.com`). |
 | `ASIOne` | `ASIONE_API_KEY` |  ASI1 Ultra model via ASI:One inference endpoint (`https://api.asi1.ai/v1`). |
 | `OpenAIAPI` | `OPENAIAPI_API_KEY` |  Use OpenAI API with any endpoint and model. API endpoint and model are set via `openaiapi_url` and `model` command line parameters. |
 | `OpenRouter` | `OPENROUTER_API_KEY` |  GLM model via OpenRouter inference endpoint. |
@@ -217,6 +225,9 @@ After start go to https://webchat.quakenet.org/ to communicate with the agent. J
 If you are running Omega without Docker and would like to load it with preset knowledge, follow these steps:
 
 1. Set EMBEDDING_PROVIDER in your environment. It can be set to OpenAI, ASICloud or Local. OpenAI embeddings also require OPENAI_API_KEY, and ASICloud embeddings require ASI_API_KEY to be set in your environment.
+
+   When using an existing memory collection, use its original embedding provider
+   and model. Changing either can make the stored vectors incompatible.
 
 2. Run:
 ```

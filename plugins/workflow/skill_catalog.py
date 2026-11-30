@@ -14,6 +14,12 @@ workflow keeps its whole SKILL.md in the prompt. Problems with the name are
 only logged as warnings. A broken file is skipped and the other workflows are
 still listed. Every problem is logged with the path of the SKILL.md file.
 
+Only a directory directly beneath the instructions directory, with a valid
+name, can hold a workflow. The directory, its SKILL.md and its skill.metta must
+not be symbolic links, so a workflow cannot point at files outside the trusted
+instructions directory. These are the same rules workflow.metta checks before
+loading.
+
 The MeTTa side calls two functions with plain strings:
 
     (py-call (skill_catalog.catalog_prompt "/path/to/instructions"))
@@ -29,10 +35,13 @@ from typing import Optional, Union
 
 import yaml
 
+from fileio import validate_file_or_folder_name
+
 
 logger = logging.getLogger(__name__)
 
 SKILL_FILE = "SKILL.md"
+TOOLS_FILE = "skill.metta"
 LEGACY_DESCRIPTION_FILE = "description.txt"
 
 MAX_NAME_LENGTH = 64
@@ -150,6 +159,9 @@ def read_entry(skill_dir: str) -> Union[CatalogEntry, Rejected]:
     cannot be listed. Logs warnings about the name; the caller reports a
     rejection."""
     path = os.path.join(skill_dir, SKILL_FILE)
+    for linked in (SKILL_FILE, TOOLS_FILE):
+        if os.path.islink(os.path.join(skill_dir, linked)):
+            return Rejected(path, f"{linked} is a symbolic link; workflow files must be plain files")
     try:
         # utf-8-sig drops the byte-order mark some editors put at the start
         with open(path, encoding="utf-8-sig") as f:
@@ -185,8 +197,9 @@ def read_entry(skill_dir: str) -> Union[CatalogEntry, Rejected]:
 
 def read_catalog(base_dir: str) -> list[CatalogEntry]:
     """Read the entries of all workflows in base_dir, sorted by name. A
-    workflow is a direct subdirectory that contains a SKILL.md file; other
-    entries are ignored. Every workflow left out is logged as an error."""
+    workflow is a direct subdirectory with a valid name that is not a symbolic
+    link and contains a SKILL.md file; other entries are ignored. Every
+    workflow left out is logged as an error."""
     try:
         names = sorted(os.listdir(base_dir))
     except OSError as e:
@@ -195,7 +208,9 @@ def read_catalog(base_dir: str) -> list[CatalogEntry]:
     entries = []
     for name in names:
         skill_dir = os.path.join(base_dir, name)
-        if name.startswith(".") or not os.path.isfile(os.path.join(skill_dir, SKILL_FILE)):
+        if (not validate_file_or_folder_name(name) or os.path.islink(skill_dir)
+                or not os.path.isdir(skill_dir)
+                or not os.path.lexists(os.path.join(skill_dir, SKILL_FILE))):
             continue
         result = read_entry(skill_dir)
         if isinstance(result, Rejected):
