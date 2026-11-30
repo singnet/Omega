@@ -1,5 +1,4 @@
 !(import! &self (library lib_patrick))
-!(import! &self (library lib_llm))
 !(import! &self (library lib_vector))
 !(import! &self (library lib_combinatorics))
 !(import! &self (library lib_he))
