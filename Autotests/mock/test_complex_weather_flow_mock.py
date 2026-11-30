@@ -18,8 +18,7 @@ import time
 
 
 from helpers import (
-    Checker, dexec, dexec_root, find_skill_calls, make_prompt,
-    send_prompt, wait_for_file,
+    Checker, dexec, dexec_root, make_prompt, wait_for_file, wait_for_skill_call,
 )
 
 TARGET_DIR = "/tmp/wflow"
@@ -74,10 +73,11 @@ def test_complex_weather_flow_mock(llm, comm):
         c.ok("w.txt", f"after {mtime_w - start_ts}s")
 
         c.step("verify (write-file ...) targeted w.txt")
-        wf = find_skill_calls(c.run_id, "write-file") or []
-        if not any(WEATHER_TXT in a for a in wf):
-            c.fail("write-file w.txt", f"no write-file referencing {WEATHER_TXT}: {wf[:3]}")
-        c.ok("write-file w.txt", f"{len(wf)} write-file calls")
+        # Files can appear before the agent appends the turn to history.
+        wf = wait_for_skill_call(c.run_id, "write-file", arg_substr=WEATHER_TXT)
+        if wf is None:
+            c.fail("write-file w.txt", f"timed out waiting for write-file targeting {WEATHER_TXT}")
+        c.ok("write-file w.txt", wf)
 
         c.step(f"wait for {SCRIPT_SH}")
         mtime_s = wait_for_file(SCRIPT_SH, start_ts, timeout=30)
@@ -105,10 +105,10 @@ def test_complex_weather_flow_mock(llm, comm):
         c.ok("t.txt", f"after {mtime_t - start_ts}s")
 
         c.step("verify (shell ...) was invoked to run p.sh")
-        sh = find_skill_calls(c.run_id, "shell") or []
-        if not any("p.sh" in a for a in sh):
-            c.fail("shell invoked", f"no shell call referencing p.sh: {sh[:3]}")
-        c.ok("shell invoked", f"{len(sh)} shell calls")
+        sh = wait_for_skill_call(c.run_id, "shell", arg_substr=f"sh {SCRIPT_SH}")
+        if sh is None:
+            c.fail("shell invoked", f"timed out waiting for shell to run {SCRIPT_SH}")
+        c.ok("shell invoked", sh)
 
         c.step("verify t.txt contains a numeric temperature")
         content = dexec("cat", TEMP_ONLY).stdout.strip()
