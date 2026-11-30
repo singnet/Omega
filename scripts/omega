@@ -661,7 +661,7 @@ help() {
     echo -e "\t-g <OpenClaw Gateway url> enable the openclaw plugin against this Gateway"
     echo -e "\t              Pass the Gateway token via OMEGA_OPENCLAW_TOKEN"
     echo -e "\t-c <IRC channel> set IRC channel"
-    echo -e "\t-t <channel type> set communication channel type: irc|telegram|slack|websocket|mattermost|test"
+    echo -e "\t-t <channel type> set communication channel type: irc|telegram|slack|websocket|test"
     echo -e "\t-d <Docker image> set Docker image name (default omega:latest)"
     echo -e "\t-l <logging config> set Python logging config file"
     echo -e "\t--version, -v show the Omega version"
@@ -1201,6 +1201,14 @@ start() {
         Local|OpenAI|ASICloud) ;;
         *)
             echo "Unsupported embedding provider: ${embeddingprovider}, use Local, OpenAI or ASICloud" >&2
+            return 1
+            ;;
+    esac
+
+    case "${commchannel}" in
+        irc|telegram|slack|websocket|test) ;;
+        *)
+            echo "Unsupported commchannel: ${commchannel}" >&2
             return 1
             ;;
     esac
