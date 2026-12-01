@@ -296,10 +296,13 @@ def test_start_rejects_unsupported_channel_before_docker(docker_root, channel):
 
 
 @pytest.mark.parametrize("channel", ["irc", "telegram", "slack", "websocket", "test"])
-def test_start_accepts_supported_channel(docker_root, channel):
+def test_start_accepts_supported_channel(docker_root, monkeypatch, channel):
+    monkeypatch.setenv("TEST_SERVER_IP", "127.0.0.1")
+
     result = _launcher(docker_root, "start", "-t", channel)
 
-    assert "Unsupported commchannel" not in result.stderr
+    assert result.returncode == 0, result.stderr
+    assert _started_agent(docker_root)
 
 
 @pytest.mark.parametrize("interrupted", [False, True])
