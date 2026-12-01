@@ -5,6 +5,7 @@
 !(import! &self (library Omega lib_nal))
 !(import! &self (library Omega lib_pln))
 !(import! &self (library Omega ./src/utils.py))
+!(py-call (utils.ensureProjectRootOnPythonPath))
 !(import! &self (library Omega ./src/utils))
 !(import! &self (library Omega ./src/helper.py))
 !(import! &self (library Omega ./src/config.py))
