@@ -286,6 +286,25 @@ def test_start_rejects_invalid_embedding_provider_before_docker(docker_root, mon
     assert not _calls(docker_root)
 
 
+@pytest.mark.parametrize("channel", ["mattermost", "bogus"])
+def test_start_rejects_unsupported_channel_before_docker(docker_root, channel):
+    result = _launcher(docker_root, "start", "-t", channel)
+
+    assert result.returncode == 1
+    assert f"Unsupported commchannel: {channel}" in result.stderr
+    assert not _calls(docker_root)
+
+
+@pytest.mark.parametrize("channel", ["irc", "telegram", "slack", "websocket", "test"])
+def test_start_accepts_supported_channel(docker_root, monkeypatch, channel):
+    monkeypatch.setenv("TEST_SERVER_IP", "127.0.0.1")
+
+    result = _launcher(docker_root, "start", "-t", channel)
+
+    assert result.returncode == 0, result.stderr
+    assert _started_agent(docker_root)
+
+
 @pytest.mark.parametrize("interrupted", [False, True])
 def test_migration_recovery_links_use_release_tag(docker_root, interrupted):
     if interrupted:
