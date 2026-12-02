@@ -32,6 +32,10 @@ PROMPT_IMPORT_KB = "Import knowledge base on startup?"
 PROMPT_MEMORY_EXPORT = "Enable memory export"
 FAKE_DOCKER = """\
 #!/bin/sh
+if [ "$1 $2 $3" = "volume inspect --format" ]; then
+  echo 1
+  exit 0
+fi
 version_path=""
 for arg in "$@"; do
   case "$arg" in
