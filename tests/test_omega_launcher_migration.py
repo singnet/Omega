@@ -445,7 +445,10 @@ def test_start_keeps_transfer_volume_separate_from_live_memory(docker_root, expo
     assert result.returncode == 0, result.stderr
     run = next(call for call in _calls(docker_root) if call.startswith("run -d"))
     mounts = (docker_root / "mounts" / "omega").read_text().splitlines()
-    assert mounts == (["omega-memory", transfer.name] if export or import_archive else ["omega-memory"])
+    expected_mounts = ["omega-memory", "omega-state"]
+    if export or import_archive:
+        expected_mounts.append(transfer.name)
+    assert mounts == expected_mounts
     assert transfer.exists() == (export or import_archive)
     assert ("memoryExportEnabled=true" in run) == export
     assert ("MEMORY_IMPORT_FILE=memory.tar.gz" in run) == import_archive

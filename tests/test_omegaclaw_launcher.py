@@ -760,9 +760,11 @@ def test_noninteractive_start_without_the_provider_key_stops_before_docker_run(t
 
 @pytest.mark.parametrize("provider, token_var", sorted(PROVIDER_TOKEN_VARS.items()))
 def test_noninteractive_start_picks_the_embedding_provider_from_the_llm_provider(tmp_path, provider, token_var):
+    environment = _clean_token_environment(**{token_var: "fake-token-61"})
+    environment["EMBEDDING_PROVIDER"] = None
     result = _run_launcher(
         tmp_path, "-p", provider, memory_import=False,
-        environment_overrides=_clean_token_environment(**{token_var: "fake-token-61"}),
+        environment_overrides=environment,
     )
 
     assert result.returncode == 0, result.stderr
