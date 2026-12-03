@@ -131,6 +131,13 @@ RUN apt-get update \
       poppler-utils \
       util-linux \
       curl \
+ && if [ "$(dpkg --print-architecture)" = amd64 ]; then \
+      apt-get satisfy -y --no-install-recommends \
+        'nginx (>= 1.22.1-9+deb12u11)' \
+        'nginx-common (>= 1.22.1-9+deb12u11)' \
+        'nginx-light (>= 1.22.1-9+deb12u11)' \
+        'linux-libc-dev (>= 6.1.192-3)'; \
+    fi \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /PeTTa
