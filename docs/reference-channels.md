@@ -2,6 +2,12 @@
 
 Channels are the I/O surface the agent uses to talk to the outside world. Adapters live in `channels/`; MeTTa-side dispatch lives in `src/channels.metta`.
 
+## Upgrading Docker installations from 0.1.24 or earlier
+
+After upgrading, you must manually re-bind each channel owner and re-authorize any previously bound groups. Docker stores these bindings in the `omega-state` volume and does not migrate existing records from `memory/.channel/`.
+
+Each owner must send `auth <secret>` again. For Telegram, send it in a private message to the bot, then send `/bind` in each group you want to re-authorize.
+
 ## The adapter contract
 
 Each adapter exposes:
