@@ -7,3 +7,7 @@ def listAppend(list, item):
 
 def listSlice(list, start, stop=None):
     return list[start:stop]
+
+def no_value(var):
+    # True returned if the variable meets an unassigned condition.
+    return var is None or var == "" or var == "none"

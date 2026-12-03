@@ -281,9 +281,10 @@ def llmRequestContentsNormalized(request):
     ]
     return " ".join(contents).translate(str.maketrans({char: " " for char in "[](),.:"})).lower()
 
+def no_router(router):
+    return router is None or router == "" or router == "none"
 
 def llmProviderChat(request, role):
-    """Chat via the routine role while catalog startup is being tested."""
     try:
         response = _llmproviders[role].chat(request)
         return _validate_response(request, response)

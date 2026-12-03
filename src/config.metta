@@ -14,7 +14,7 @@
       ;convert the input JSON router catalog, if provided into a MeTTa expression.
       (routerCatalogFile
          (let $filename (configGetByKey routerCatalogFile $default)
-            (if (== $filename none)
+            (if (not (exists-file $filename))    ;(py-call (utils.no_value $filename))
                ; for backward compatibility, if no router catalog, 
                ; create a single record in the router catalog to be used for all LLM calls.
                (let $model_init (configGetByKey model none) 

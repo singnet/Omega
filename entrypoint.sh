@@ -52,7 +52,7 @@ import os
 import sys
 
 settings = dict(arg.split("=", 1) for arg in sys.argv[1:])
-provider = settings.get("provider", "ASICloud")
+provider = settings.get("provider", "Anthropic")
 token_vars = {
     "Test": "",
     "Anthropic": "ANTHROPIC_API_KEY",
