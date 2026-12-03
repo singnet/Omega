@@ -1162,6 +1162,19 @@ path.unlink()
     echo "Deleted ${filename} from ${memory_transfer_volume_name}"
 }
 
+sync_omega_prompts() {
+    docker volume inspect omega-memory >/dev/null 2>&1 || return 0
+    docker run --rm --user 65534:65534 --network none --entrypoint sh \
+        --volume omega-memory:/target "${image}" -c '
+        set -e
+        cd /PeTTa/repos/Omega/memory
+        for prompt in prompt.txt prompt_*.txt tg_prompt.txt; do
+            if [ -f "$prompt" ] && [ -f "/target/$prompt" ]; then
+                cp --remove-destination "$prompt" "/target/$prompt"
+            fi
+        done'
+}
+
 ltm_precheck() {
     docker run --rm \
         --user 65534:65534 \
@@ -1291,6 +1304,8 @@ if sys.argv[1]:
     migrate_omegaclaw_memory || return 1
 
     docker rm -f omega 2>/dev/null || true
+
+    sync_omega_prompts || return 1
 
     ltm_precheck || echo "WARNING: Memory profile check could not be completed." >&2
 
