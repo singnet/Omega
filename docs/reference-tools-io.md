@@ -18,17 +18,19 @@ Execute a shell command and return what it prints to standard output and standar
 - `cmd` — the command line. `shell/2` passes it unchanged to `sh -c` and does not check it for apostrophes.
 
 ### Returns
-The captured stdout and stderr of the command as one string, or `timeout_error` if the command is still running after 5 seconds. A failing command still returns its output, and the exit status is not reported.
+On exit status 0, the tool returns stdout and stderr together, including an empty string for a silent command. Status 124 or 137 returns `timeout_error`, even if the command explicitly exits with that code. The tool also returns `timeout_error` if the monitored process is killed by a signal. Other nonzero exit codes produce a tool error with the status and captured output.
 
 ### Examples
 ```metta
 (shell "ls -la /app")
 (shell "python3 --version")
+(shell "printf '<%s>' \"two words\"")
 ```
 
 ### Notes / Limits
 - Runs with the permissions of the Omega process.
 - Executed as `timeout -k 1s 5s sh -c <cmd>`. A command still running after 5 seconds gets a TERM signal, and a KILL signal one second later.
+- When the `metta` tool receives a top-level `(shell ...)` expression, it checks that the expression contains one command argument before evaluating it. An unescaped quote that splits the command into multiple arguments produces a syntax error.
 - File access is limited only by the Landlock policy from `securityPolicyPath` (see `get-io-policy`). There is no other sandbox. Run in a container for anything resembling untrusted use.
 - Prefer writing complex commands to a file and invoking the file rather than embedding quotes-within-quotes.
 

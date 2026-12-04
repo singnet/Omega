@@ -33,9 +33,24 @@ shell(Cmd, Out) :-
     ( Status = exit(124) -> Out = timeout_error
     ; Status = exit(137) -> Out = timeout_error
     ; Status = killed(_) -> Out = timeout_error
+    ; Status = exit(Code), Code =\= 0 ->
+        format(string(Header), 'Shell exited with status ~d', [Code]),
+        ( Text == "" -> Message = Header
+        ; atomics_to_string([Header, Text], "\n", Message)
+        ),
+        throw(error(shell, Message))
     ; Out = Text
     ).
 
+% A broken string literal can still parse as a shell call with extra arguments.
+% Check the top-level call before eval can treat it as a partial application.
+read_metta_tool_expression(Text, Code) :-
+    sread(Text, Code),
+    ( nonvar(Code), Code = [Name|Args], Name == shell, Args \= [_] ->
+        throw(error(syntax_error(shell),
+                    "shell expects one command argument. Escape double quotes inside the MeTTa string."))
+    ; true
+    ).
 
 first_char(Str, C) :- sub_string(Str, 0, 1, _, C).
 

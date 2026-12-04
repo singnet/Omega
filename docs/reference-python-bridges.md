@@ -114,7 +114,7 @@ Prolog helpers imported via `import_prolog_functions_from_file`.
 
 | Predicate | Purpose |
 |---|---|
-| `shell/2` | Run a shell command as `timeout -k 1s 5s sh -c <command>`, passing the command unchanged, and capture stdout and stderr together. Returns `timeout_error` if the command is still running after 5 seconds. |
+| `shell/2` | Run a shell command as `timeout -k 1s 5s sh -c <command>` and capture stdout and stderr together. Status 124, status 137, or signal termination of the monitored process returns `timeout_error`. Other nonzero exit codes return a tool error with the status and output. |
 | `first_char/2` | Return the first character of a string. `src/skills.metta` imports it, and no code calls it. |
 
 ## `src/websearch.py`

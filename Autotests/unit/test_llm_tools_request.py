@@ -144,6 +144,26 @@ def make_openrouter_anthropic(create):
     return make_openrouter(create, model="anthropic/claude-opus-4-8")
 
 
+def shell_reply(arguments):
+    request = make_request([tool("shell", "Execute a shell command.", "cmd")])
+    create = FakeCreate(chat_response([tool_call("call_1", "shell", arguments)], "tool_calls"))
+    return P._validate_response(request, make_openrouter(create).chat(request))
+
+
+def test_openrouter_shell_quotes_survive_conversion():
+    response = shell_reply(r'{"cmd":"printf \"two words\""}')
+    assert response.calls[0].arguments == {"cmd": 'printf "two words"'}
+    assert P.llmResponseToSExpr(response) == r'(("call_1" ("shell" "printf \"two words\"")))'
+
+
+def test_openrouter_shell_unescaped_json_quotes_become_tool_error():
+    response = shell_reply('{"cmd":"printf "two words""}')
+    call, = response.calls
+    assert call.arguments == {}
+    assert "Invalid tool arguments from model" in call.error
+    assert P.llmResponseToSExpr(response).startswith('(("call_1" (Error ("shell") ')
+
+
 def make_anthropic(create):
     provider = llm.AIProvider("Anthropic", "ANTHROPIC_API_KEY", "claude-opus-4-8", "https://api.anthropic.com/v1/")
     provider._client = NS(chat=NS(completions=NS(create=create)))
