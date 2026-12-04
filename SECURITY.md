@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report suspected security vulnerabilities in Omega privately to
-[security@singularitynet.io](mailto:security@singularitynet.io).
+[security@bgilabs.ai](mailto:security@bgilabs.ai).
 
 Please do not disclose vulnerabilities in public GitHub issues, pull requests,
 or discussions, including in the Omega community issue tracker.

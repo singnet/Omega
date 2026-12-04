@@ -1,16 +1,3 @@
-# Meet Oma
-
-Oma is the first Telegram agent built on the Omega framework. Interacting
-with Oma is the fastest way to experience what we’re building with Omega.
-
-<p align="center">
-  <a href="https://t.me/ASI_Alliance">
-    <img src="/docs/assets/tg-button.png" width="25%" alt="Chat with Oma">
-  </a>
-</p>
-
----
-
 ## Overview
 
 Omega is a neural-symbolic agent framework built on the Hyperon AGI stack.
