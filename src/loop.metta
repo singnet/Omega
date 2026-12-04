@@ -74,6 +74,9 @@
    (let $episodic (get-state &messages_all)
      (change-state! &messages_all (py-call (utils.listAppend $episodic $item)))))
 
+(= (noNewInputMessage)
+   "[NO NEW USER INPUT. CONTINUE ANY UNFINISHED USER REQUEST; OTHERWISE CONTINUE AUTONOMOUS WORK. DO NOT REPEAT THE PREVIOUS RESPONSE. ONLY USE send TO ANSWER AN UNANSWERED REQUEST, FOR GENUINELY NEW INFORMATION, OR WHEN USER INPUT IS NEEDED.]")
+
 (= (omega)
    (omega 1))
 (= (omega $k)
@@ -101,7 +104,7 @@
                              ($_ (if (and (> $k 1) $msgnew)
                                      (change-state! &loops (maxNewInputLoops)) _)))
                             (if (> (get-state &loops) 0)
-                                (let* (($lastmessage (if $msgnew $msg "[NO NEW USER INPUT. CONTINUE AUTONOMOUS WORK. DO NOT REPEAT THE PREVIOUS RESPONSE. ONLY USE send FOR GENUINELY NEW INFORMATION OR WHEN USER INPUT IS NEEDED.]"))
+                                (let* (($lastmessage (if $msgnew $msg (noNewInputMessage)))
                                        ($_ (change-state! &nextWakeAt (+ (get_time) (wakeupInterval))))
                                        ($_ (log INFO "loop" $lastmessage))
                                        ($system (llmRequestMessage role "system" content $prompt))

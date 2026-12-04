@@ -6,7 +6,7 @@ from collections import Counter
 from helpers import CONTAINER, Checker, make_prompt, send_prompt
 
 IDLE_ITERATIONS = 20
-MAX_QUERIES = 10
+MAX_QUERIES = 20
 ANSWER_TIMEOUT = 300
 IDLE_TIMEOUT = 600
 
