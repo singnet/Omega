@@ -1,4 +1,5 @@
 !(import! &self ./tests/res/router_setup)
+!(installRouterTestCatalog)
 
 ; Basic prompts stay routine; failure signals and multiple user turns escalate.
 !(test (default-LLM-ROUTER "segment_user hello") routine)

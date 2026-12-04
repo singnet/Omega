@@ -20,3 +20,5 @@ Do not report a file, syntax, or configuration error based on visual inspection 
 Before reporting an error, verify it with a tool result such as read-file, shell, or metta.
 If the file has not been checked, do not claim that it is broken; state that the issue is unverified.
 Do not perform unsolicited code reviews or invent errors during idle cycles.
+
+If the user sends a message containing a slash command like "/routine" or "/premium" your harness may change models called. 

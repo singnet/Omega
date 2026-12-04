@@ -124,7 +124,10 @@ def test_two_roles_log_started_lines_and_agent_process_cannot_see_keys(start_age
 def test_standalone_config_with_catalog_file_starts_both_roles(start_agent, make_stub):
     routine = make_stub("routine")
     premium = make_stub("premium")
-    catalog_json = json.dumps(two_role_catalog(routine, premium, "model-sa-routine", "model-sa-premium"))
+    catalog = two_role_catalog(routine, premium, "model-sa-routine", "model-sa-premium")
+    for record in catalog.values():
+        del record["token"]
+    catalog_json = json.dumps(catalog)
     script = (
         "cd /PeTTa && printf '%s' \"$CATALOG_JSON\" > /tmp/standalone-catalog.json && "
         "sed -e 's|^router:.*|router: default|' "

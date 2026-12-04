@@ -2,6 +2,7 @@
 !(import! &self ../src/utils.py)
 !(import! &self ../src/providers.py)
 !(import! &self ./src/providers)
+!(installRouterTestCatalog)
 
 (= (listOf $a) (py-call (utils.listAppend (py-call (utils.listNew)) $a)))
 (= (listOf $a $b) (py-call (utils.listAppend (listOf $a) $b)))

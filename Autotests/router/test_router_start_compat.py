@@ -5,7 +5,6 @@ import router_harness as rh
 
 TOKEN = "fake-compat-token"
 COMPAT_REQUEST_TIMEOUT = 90
-ARGUMENT_CATALOG_WINDOW = 20
 TEST_CHANNEL = ["commchannel=test", "embeddingprovider=Local"]
 
 
@@ -31,25 +30,28 @@ def test_bare_docker_run_without_router_argument_reaches_stub(start_agent, make_
     assert stub.requests[0]["body"]["model"] == "model-r66"
 
 
-def test_catalog_with_token_in_command_line_argument_is_not_used(start_agent, make_stub):
+def test_standalone_catalog_file_with_token_stops_startup(start_agent, make_stub):
     stub = make_stub("only")
     catalog = rh.catalog((stub, "model-r71", TOKEN))
+    run_args = " ".join(shlex.quote(arg) for arg in [
+        "routerCatalogFile=/tmp/standalone-catalog.json", *TEST_CHANNEL,
+    ])
     agent = start_agent(
-        ["router=default", f"router_catalog={json.dumps(catalog)}", *TEST_CHANNEL],
+        ["-c", 'cd /PeTTa && printf "%s" "$CATALOG_JSON" > /tmp/standalone-catalog.json && '
+         f"exec sh run.sh run.metta {run_args}"],
+        env={"CATALOG_JSON": json.dumps(catalog), "OPENAIAPI_API_KEY": "fake-env-token"},
+        entrypoint="sh",
     )
-    reached = agent.tail.wait_for(rh.ITERATION_1, rh.STARTUP_TIMEOUT) is not None
-    if reached:
-        agent.wait_stub_request(stub, ARGUMENT_CATALOG_WINDOW)
-    used = [item for item in stub.requests if item["authorization"] == f"Bearer {TOKEN}"]
-    assert not used, (
-        f"the token passed in the router_catalog argument was used for {len(used)} request(s); "
-        + agent.describe())
-    if agent.state()[0] != "running":
-        started = [line for line in agent.runtime_lines("providers", r"Started LLM provider ")
-                   if "model-r71" in line]
-        assert not started, (
-            "container exited after starting the role from the router_catalog argument: "
-            f"{started}; " + agent.describe())
+    warning = agent.tail.wait_for(
+        r"contains a token field.*routerCatalogFile=<path>.*provider, model, and api_token_var"
+        r".*openaiapi_url for OpenAIAPI.*standalone mode.*main Omega Docker image",
+        rh.STARTUP_TIMEOUT,
+    )
+    assert warning is not None, agent.describe()
+    assert agent.wait_exit() != 0, agent.describe()
+    assert not agent.tail.matching(rh.ITERATION_1), agent.describe()
+    assert TOKEN not in agent.tail.text()
+    assert not stub.requests
 
 
 def test_bare_docker_run_with_only_anthropic_key_starts_anthropic_routine_role(start_agent):

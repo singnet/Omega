@@ -18,11 +18,10 @@
 (= (latched) (collapse (match &plugin-default (role $x) $x)))
 
 (= (startBothRoles)
-   (let* (($_ (py-call (router_recorder.register "Recorder")))
-          ($_ (py-call (providers.llmProvidersInitDict))))
-     (llmProvidersStartEntries
-        ((routine ((provider Recorder) (model "routine-model") (api_token_var ROUTINE_KEY) (openaiapi_url none)))
-         (premium ((provider Recorder) (model "premium-model") (api_token_var PREMIUM_KEY) (openaiapi_url none)))))))
+   (progn
+      (py-call (router_recorder.register "Recorder"))
+      (installRouterTestCatalog)
+      (llmProvidersInitialize)))
 
 (= (serve $router $request)
    (let* (($_ (py-call (router_recorder.reset)))

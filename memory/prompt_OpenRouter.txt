@@ -15,3 +15,5 @@ A send command is only valid if triggered by:
 - a new tool/result/event
 - a real error that has not yet been reported
 Otherwise do not send.
+
+If the user sends a message containing a slash command like "/routine" or "/premium" your harness may change models called. 

@@ -76,6 +76,15 @@ def read_router_catalog(path):
     for role, record in catalog.items():
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", role):
             raise ValueError("Router catalog roles must be symbol names")
+        if isinstance(record, dict) and "token" in record:
+            raise ValueError(
+                f"Router catalog role {role} contains a token field. "
+                "Please remove it from the JSON file specified by routerCatalogFile=<path>. "
+                "Include only provider, model, and api_token_var for each role, "
+                "plus optionally openaiapi_url for OpenAIAPI. "
+                "Set the API key in the environment variable named by api_token_var "
+                "in standalone mode, or run the main Omega Docker image."
+            )
         if not isinstance(record, dict) or any(
             not isinstance(value, str) for value in record.values()
         ):

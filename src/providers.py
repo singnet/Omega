@@ -281,9 +281,6 @@ def llmRequestContentsNormalized(request):
     ]
     return " ".join(contents).translate(str.maketrans({char: " " for char in "[](),.:"})).lower()
 
-def no_router(router):
-    return router is None or router == "" or router == "none"
-
 def llmProviderChat(request, role):
     try:
         response = _llmproviders[role].chat(request)

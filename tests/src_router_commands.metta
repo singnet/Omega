@@ -1,4 +1,5 @@
 !(import! &self ./tests/res/router_setup)
+!(installRouterTestCatalog)
 
 ; A user override persists across calls until explicitly cleared.
 !(test (default-LLM-ROUTER "segment_user /premium") premium)

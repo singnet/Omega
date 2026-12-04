@@ -10,6 +10,14 @@
 ; The default router can be refined to look for a variety of conditions and keywords.
 
 ; Using the prompt, create term atoms for fast access. Note a sequence number is attached for reference.
+
+(= (find_role $role $catalog)
+   (if (== $catalog ())
+      False
+      (if (== (car-atom (car-atom $catalog)) $role)
+         True
+         (find_role $role (cdr-atom $catalog)))))
+
 (= (create_temp_atoms $prompt_list $seq_number)
    (if (== $prompt_list ())
       True
@@ -86,6 +94,12 @@
          ; If we find the "/routine" slash command, consider it a total reset by deleting any role of premium atom.
          ; The default model role is routine.
 
+         ($catalog_roles (match &self (routerCatalog $cat) $cat))
+         ; This is a sanity test to make sure we have a router catalog. 
+         ($_ (if (== $catalog_roles ()) 
+               (log ERROR "router" (Invalid router catalog found!))
+               ()))
+
          ($_ (create_temp_atoms_list_by_segment_type $prompt_list))
          ($found_routine_in_current_prompt
             (collapse 
@@ -94,7 +108,8 @@
                      (if (== $atom "/routine")
                         $atom
                         (empty))))))
-         ($_ (if (> (size-atom $found_routine_in_current_prompt) 0)
+         ($_ (if (and (> (size-atom $found_routine_in_current_prompt) 0)
+                      (find_role routine $catalog_roles))
                (progn
                   (commChannelSend "Switching to the routine model.")
                   (log INFO "router" (Switching to the routine model.))
@@ -109,7 +124,8 @@
                      (if (== $atom "/premium")
                         $atom
                         (empty))))))
-         ($_ (if (> (size-atom $found_premium_in_current_prompt) 0)
+         ($_ (if (and (> (size-atom $found_premium_in_current_prompt) 0)
+                      (find_role premium $catalog_roles))
                (progn
                   (commChannelSend "Switching to the premium model.")
                   (log INFO "router" (Switching to the premium model.))
@@ -124,11 +140,15 @@
          ; cleanup
          ($_ (delete_temp_atoms))
          )
-         (if (or (or (or 
+         ; This is the conclusion of the let* segment. 
+         ; Switch to premium only if it is defined in the router catalog and meets conditions.
+         (if (and 
+               (find_role premium $catalog_roles)
+               (or (or (or 
                 (> (size-atom $found_complexity_term) 0) 
                 (> $number_of_user_msgs 1))
                 (> $number_of_issues 9))
-                (== $premium_switch Y))
+                (== $premium_switch Y)))
                            (progn (log INFO "router" (LLM: premium)) premium)
                            (progn (log INFO "router" (LLM: routine)) routine))))
 

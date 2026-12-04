@@ -9,7 +9,7 @@ from helpers import dexec
 
 
 def _check_router(expressions):
-    source = '!(import! &self ./tests/res/router_setup)\n' + '\n'.join(
+    source = '!(import! &self ./tests/res/router_setup)\n!(installRouterTestCatalog)\n' + '\n'.join(
         f'!(test (default-LLM-ROUTER "{prompt}") {expected})'
         for prompt, expected in expressions
     ) + '\n'
