@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import sys
 import types
 from pathlib import Path
@@ -9,6 +10,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAG_MODULE_PATH = REPO_ROOT / "src" / "rag.py"
 MEMORY_METTA_PATH = REPO_ROOT / "src" / "memory.metta"
+LIB_OMEGA_PATH = REPO_ROOT / "lib_omega.metta"
 
 
 def load_rag_module(monkeypatch, config=None, expected_model="text-embedding-3-large",
@@ -28,8 +30,11 @@ def load_rag_module(monkeypatch, config=None, expected_model="text-embedding-3-l
 
     class FakeOpenAI:
         def __init__(self, *, base_url=None, api_key=None):
+            resolved_api_key = api_key or os.environ.get("OPENAI_API_KEY")
+            if not resolved_api_key:
+                raise RuntimeError("OPENAI_API_KEY is not configured")
             self.base_url = base_url
-            self.api_key = api_key
+            self.api_key = resolved_api_key
             self.embeddings = FakeEmbeddings()
             created_clients.append(self)
 
@@ -63,6 +68,30 @@ def test_runtime_openai_embedding_uses_proxy_and_returns_single_vector(monkeypat
     assert len(clients) == 1
     assert clients[0].base_url == "http://gateway:8080/openai/"
     assert clients[0].api_key == "unused"
+
+
+def test_runtime_openai_embedding_with_configured_key_uses_sdk_environment(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "configured-openai-key")
+    rag, clients = load_rag_module(
+        monkeypatch,
+        config={"GATEWAY_URL": None, "embeddingprovider": "OpenAI"},
+    )
+
+    assert rag.cloud_embed("runtime probe") == [0.1, 0.2, 0.3]
+    assert len(clients) == 1
+    assert clients[0].base_url is None
+    assert clients[0].api_key == "configured-openai-key"
+
+
+def test_runtime_openai_embedding_without_key_fails_configuration(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    rag, _ = load_rag_module(
+        monkeypatch,
+        config={"GATEWAY_URL": None, "embeddingprovider": "OpenAI"},
+    )
+
+    with pytest.raises(RuntimeError, match="OPENAI_API_KEY is not configured"):
+        rag.cloud_embed("runtime probe")
 
 
 def test_runtime_embedding_uses_the_configured_provider_and_model(monkeypatch):
@@ -120,3 +149,9 @@ def test_memory_metta_routes_openai_embeddings_to_rag_wrapper():
 
     assert "(py-call (rag.cloud_embed (string-safe $str)))" in memory_metta
     assert "useGPTEmbedding" not in memory_metta
+
+
+def test_omega_does_not_import_petta_llm_library():
+    lib_omega = LIB_OMEGA_PATH.read_text(encoding="utf-8")
+
+    assert "(library lib_llm)" not in lib_omega

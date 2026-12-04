@@ -23,3 +23,7 @@
 !(test (swrite a) "a")
 !(test (swrite "a") "\"a\"")
 !(test (swrite (a b)) "(a b)")
+
+!(test (py-str ()) "")
+!(test (py-str ("provider=" OpenAI " retries=" 3))
+       "provider=OpenAI retries=3")
