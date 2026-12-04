@@ -888,10 +888,9 @@ def test_start_selects_binding_secret(docker_root, monkeypatch):
         return run.split("OMEGA_AUTH_SECRET=", 1)[1].split()[0]
 
     monkeypatch.delenv("OMEGA_AUTH_SECRET", raising=False)
-    first = start_secret()
-    second = start_secret()
-    assert first != second
-    assert len(bytes.fromhex(first)) == len(bytes.fromhex(second)) == 16
+    generated = {start_secret() for _ in range(3)}
+    assert len(generated) > 1
+    assert all(len(code) == 6 and code.isascii() and code.isdigit() for code in generated)
 
     monkeypatch.setenv("OMEGA_AUTH_SECRET", "configured-secret")
     assert start_secret() == "configured-secret"

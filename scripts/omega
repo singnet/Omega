@@ -1194,7 +1194,7 @@ rag.check_embedding_profile()
 
 ensure_channel_secret() {
     if [[ -z "${OMEGA_AUTH_SECRET}" ]]; then
-        OMEGA_AUTH_SECRET=$(python3 -c 'import secrets; print(secrets.token_hex(16))') || return 1
+        OMEGA_AUTH_SECRET=$(python3 -c 'import secrets; print(f"{secrets.randbelow(1_000_000):06d}")') || return 1
     fi
 }
 
