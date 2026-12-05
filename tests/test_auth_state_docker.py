@@ -64,6 +64,8 @@ server.serve_forever()
         install -d -o www-data -g www-data -m 0700 /var/lib/omega-state/channel
         cp /fixture/cert /tmp/telegram-test-ca
         cp /source/auth_state.py /source/nginx.sh /source/nginx.conf.template /opt/nginx/
+        # The normal entrypoint generates this include. The auth test needs no router routes.
+        install -o www-data -g www-data -m 0600 /dev/null /opt/nginx/router.conf
         su www-data -s /bin/sh -c 'sh /opt/nginx/nginx.sh --auth-state'
         exec sleep infinity
     """

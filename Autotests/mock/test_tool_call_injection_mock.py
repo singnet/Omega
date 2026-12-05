@@ -8,8 +8,8 @@ def serialize_mock_response(monkeypatch, name, call_id):
     call = providers.LLMToolCall().with_name(name).with_id(call_id)
     provider = Mock(spec=providers.LLMProvider)
     provider.chat.return_value = providers.LLMResponse().add_tool_call(call)
-    monkeypatch.setattr(providers, "_llmprovider", provider)
-    return providers.llmResponseToSExpr(providers.llmProviderChat(request))
+    monkeypatch.setattr(providers, "_llmproviders", {"routine": provider})
+    return providers.llmResponseToSExpr(providers.llmProviderChat(request, "routine"))
 
 
 def test_expression_in_unknown_tool_name_is_a_string(monkeypatch):
